@@ -58,13 +58,13 @@ const One: React.FC<{ b: BrollItem; jobDir: string; fg: string | null; pl: Pl; c
   );
 };
 
-export const BrollLayer: React.FC<{ items: BrollItem[]; jobDir: string; fg: string | null; pl: Pl; camScale: number; origin: string }> = ({ items, jobDir, fg, pl, camScale, origin }) => {
+export const BrollLayer: React.FC<{ items: BrollItem[]; jobDir: string; fg: string | null; pl: Pl; camScale: number; origin: string; grade?: string }> = ({ items, jobDir, fg, pl, camScale, origin, grade }) => {
   const { fps } = useVideoConfig();
   return (
     <>
       {items.map((b, i) => (
         <Sequence key={i} from={Math.round(b.start * fps)} durationInFrames={Math.max(1, Math.round(b.duration * fps))} layout="none">
-          <One b={b} jobDir={jobDir} fg={fg} pl={pl} camScale={camScale} origin={origin} />
+          <AbsoluteFill style={{ filter: grade || undefined }}><One b={b} jobDir={jobDir} fg={fg} pl={pl} camScale={camScale} origin={origin} /></AbsoluteFill>
         </Sequence>
       ))}
     </>

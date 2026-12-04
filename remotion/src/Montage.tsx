@@ -5,7 +5,8 @@ import {
 } from "remotion";
 import { Video } from "@remotion/media";
 import { OffthreadVideo } from "remotion";
-import { SceneCaptions, SceneData, sceneFontFaces } from "./SceneCaptions";
+import { SceneCaptions, SceneData, sceneFontFaces, POSTER_HEAD, POSTER_SMALL, POSTER_SERIF } from "./SceneCaptions";
+import { fitText } from "@remotion/layout-utils";
 import { BrollLayer, BrollItem } from "./Broll";
 
 // ------------------------------------------------------------------ types
@@ -20,8 +21,9 @@ type Insert = {
 };
 export type MontageProps = {
   video: string; fps: number; width: number; height: number; durationInFrames: number; srcW: number; srcH: number;
-  title: { text?: string; duration?: number; sub?: string };
-  captions: { pages: Page[]; position: number; uppercase: boolean; color: string; activeColor: string; highlightBg: string; enabled: boolean };
+  title: { text?: string; duration?: number; sub?: string; pre?: string; preRight?: string; swap?: number; serif?: string };
+  captions: { pages: Page[]; position: number; uppercase: boolean; color: string; activeColor: string; highlightBg: string; enabled: boolean; theme?: string; posterColor?: string };
+  grade?: string;
   cuts: number[]; zooms: { start: number; end: number; scale: number }[]; drift: boolean; focusY: number; focusX: number;
   inserts: Insert[]; progressBar: boolean; jobDir: string;
   scene?: SceneData | null; segCuts?: number[]; broll?: BrollItem[]; fgSrc?: string | null;
@@ -33,18 +35,23 @@ const ease = Easing.bezier(0.16, 1, 0.3, 1);
 
 // ------------------------------------------------------------------ fonts
 let fontsLoaded: Promise<void> | null = null;
+let fontsReady = false;
 const useFonts = () => {
-  const [handle] = React.useState(() => delayRender("fonts"));
+  const [handle] = React.useState(() => (fontsReady ? null : delayRender("fonts")));
+  const [ready, setReady] = React.useState(fontsReady);
   React.useEffect(() => {
     if (!fontsLoaded) {
       const faces = [["Inter-Black.otf", "900"], ["Inter-ExtraBold.otf", "800"], ["Inter-SemiBold.otf", "600"]].map(
         ([f, w]) => new FontFace("MontageInter", `url(${staticFile("fonts/" + f)})`, { weight: w }),
       );
       faces.push(...sceneFontFaces((f) => staticFile(f)));
-      fontsLoaded = Promise.all(faces.map((f) => f.load().then((ff) => { (document as any).fonts.add(ff); }))).then(() => undefined);
+      fontsLoaded = Promise.all(faces.map((f) => f.load().then((ff) => { (document as any).fonts.add(ff); }).catch(() => undefined))).then(() => { fontsReady = true; });
     }
-    fontsLoaded.then(() => continueRender(handle)).catch(() => continueRender(handle));
-  }, [handle]);
+    fontsLoaded.then(() => setReady(true));
+  }, []);
+  // отпускаем рендер только после перерисовки с загруженными шрифтами (иначе размеры текста считаются неверно)
+  React.useEffect(() => { if (ready && handle !== null) continueRender(handle); }, [ready, handle]);
+  return ready;
 };
 
 // ------------------------------------------------------------------ zoom / camera
@@ -124,8 +131,55 @@ const Captions: React.FC<{ p: MontageProps }> = ({ p }) => {
   );
 };
 
-// ------------------------------------------------------------------ title
+// ------------------------------------------------------------------ title (постер: мелкое + огромное узкое + буква-каллиграфия + тонкие засечки)
+const PosterTitle: React.FC<{ p: MontageProps }> = ({ p }) => {
+  const frame = useCurrentFrame();
+  const { fps, width, height } = useVideoConfig();
+  const tt = p.title;
+  const durF = Math.round((tt.duration ?? 3) * fps);
+  if (!tt.text || frame > durF + 6) return null;
+  const W = width * 0.92;
+  const word = tt.text.toUpperCase();
+  let hs = 200;
+  try { hs = fitText({ text: word, withinWidth: W, fontFamily: POSTER_HEAD, fontWeight: 900 }).fontSize; } catch (e) { /* */ }
+  hs = Math.min(hs, height * 0.17 / 1.32);
+  let ser = hs * 0.62;
+  if (tt.serif) { try { ser = Math.min(ser, fitText({ text: tt.serif.toUpperCase(), withinWidth: W * 0.98, fontFamily: POSTER_SERIF, fontWeight: 300 }).fontSize); } catch (e) { /* */ } }
+  const color = p.captions.posterColor ?? "#8E1B1B";
+  const inn = spring({ frame, fps, config: { damping: 18, stiffness: 160 } });
+  const out = interpolate(frame, [durF - 6, durF + 4], [1, 0], clamp);
+  const sw = tt.swap ?? -1;
+  const small = { fontFamily: POSTER_SMALL, fontWeight: 700, fontSize: width * 0.045, color: "#fff", textShadow: "0 2px 10px rgba(0,0,0,.35)", lineHeight: 1 } as const;
+  const sp = (d: number) => spring({ frame: frame - d, fps, config: { damping: 16, stiffness: 200 } });
+  return (
+    <AbsoluteFill style={{ alignItems: "center", opacity: out }}>
+      <div style={{ position: "absolute", top: height * 0.13, width: W, display: "flex", flexDirection: "column", alignItems: "stretch" }}>
+        <div style={{ display: "flex", justifyContent: "space-between", padding: `0 ${W * 0.06}px`, marginBottom: -hs * 0.05 }}>
+          <span style={{ ...small, opacity: sp(6) }}>{tt.pre ?? ""}</span>
+          <span style={{ ...small, opacity: sp(10) }}>{tt.preRight ?? ""}</span>
+        </div>
+        <div style={{ fontFamily: POSTER_HEAD, fontWeight: 900, fontSize: hs, lineHeight: 0.86, color, textAlign: "center", whiteSpace: "nowrap",
+          transform: "scaleY(1.32)", transformOrigin: "center bottom", opacity: interpolate(inn, [0, 0.4], [0, 1], clamp), scale: String(interpolate(inn, [0, 1], [1.1, 1])) }}>
+          {[...word].map((ch, i) => i === sw ? (
+            <span key={i} style={{ fontFamily: "'Playfair Display'", fontStyle: "italic", fontWeight: 700, fontSize: hs * 1.25, textTransform: "lowercase",
+              display: "inline-block", transform: "scaleY(0.82) translateY(-6%)", margin: `0 ${hs * 0.02}px` }}>{ch.toLowerCase()}</span>
+          ) : <span key={i}>{ch}</span>)}
+        </div>
+        {tt.serif ? (
+          <div style={{ fontFamily: POSTER_SERIF, fontWeight: 300, fontSize: ser, whiteSpace: "nowrap", color: "#fff", textAlign: "center", marginTop: hs * 0.12,
+            letterSpacing: "0.01em", lineHeight: 1, textTransform: "uppercase", opacity: sp(14), textShadow: "0 2px 14px rgba(0,0,0,.25)" }}>{tt.serif}</div>
+        ) : null}
+      </div>
+    </AbsoluteFill>
+  );
+};
+
 const Title: React.FC<{ p: MontageProps }> = ({ p }) => {
+  if (p.captions.theme === "poster") return <PosterTitle p={p} />;
+  return <ClassicTitle p={p} />;
+};
+
+const ClassicTitle: React.FC<{ p: MontageProps }> = ({ p }) => {
   const frame = useCurrentFrame();
   const { fps, width, height } = useVideoConfig();
   const tt = p.title;
@@ -319,7 +373,7 @@ const InsertView: React.FC<{ ins: Insert; p: MontageProps; durF: number }> = ({ 
 
 // ------------------------------------------------------------------ main
 export const Montage: React.FC<MontageProps> = (p) => {
-  useFonts();
+  const fontsOk = useFonts();
   const frame = useCurrentFrame();
   const { fps, durationInFrames } = useVideoConfig();
   const scale = useCamera(p);
@@ -342,25 +396,25 @@ export const Montage: React.FC<MontageProps> = (p) => {
           const w = p.srcW * k, h = p.srcH * k;
           const left = (p.width - w) * p.focusX, top = (p.height - h) * Math.min(1, Math.max(0, p.focusY));
           const pl = { left, top, w, h };
-          const vs = { position: "absolute" as const, left, top, width: w, height: h };
+          const vs = { position: "absolute" as const, left, top, width: w, height: h, filter: p.grade || undefined };
           return (
             <>
               <Video src={staticFile(p.video)} muted style={vs} />
-              {p.scene ? <SceneCaptions data={p.scene} pl={pl} cuts={p.segCuts ?? p.cuts} layer="back" /> : null}
+              {p.scene && fontsOk ? <SceneCaptions data={p.scene} pl={pl} cuts={p.segCuts ?? p.cuts} layer="back" /> : null}
               {p.scene?.fg ? <OffthreadVideo src={staticFile(p.scene.fg)} muted transparent style={vs} /> : null}
-              {p.scene ? <SceneCaptions data={p.scene} pl={pl} cuts={p.segCuts ?? p.cuts} layer="front" /> : null}
+              {p.scene && fontsOk ? <SceneCaptions data={p.scene} pl={pl} cuts={p.segCuts ?? p.cuts} layer="front" /> : null}
             </>
           );
         })() : null}
       </AbsoluteFill>
-      {p.broll?.length ? <BrollLayer items={p.broll} jobDir={p.jobDir} fg={p.fgSrc ?? null} pl={plMain} camScale={scale} origin={origin} /> : null}
-      {p.scene ? <SceneCaptions data={p.scene} pl={{ left: 0, top: 0, w: p.width, h: p.height }} cuts={p.segCuts ?? p.cuts} layer="overlay" /> : null}
+      {p.broll?.length ? <BrollLayer items={p.broll} jobDir={p.jobDir} fg={p.fgSrc ?? null} pl={plMain} camScale={scale} origin={origin} grade={p.grade} /> : null}
+      {p.scene && fontsOk ? <SceneCaptions data={p.scene} pl={{ left: 0, top: 0, w: p.width, h: p.height }} cuts={p.segCuts ?? p.cuts} layer="overlay" /> : null}
       {p.inserts.map((ins, i) => (
         <Sequence key={i} from={Math.round(ins.start * fps)} durationInFrames={Math.max(1, Math.round(ins.duration * fps))} layout="none">
           <InsertView ins={ins} p={p} durF={Math.round(ins.duration * fps)} />
         </Sequence>
       ))}
-      <Title p={p} />
+      {fontsOk ? <Title p={p} /> : null}
       <Captions p={p} />
       {p.progressBar ? (
         <div style={{ position: "absolute", left: 0, bottom: 0, height: 8, width: `${(frame / durationInFrames) * 100}%`, background: p.captions.highlightBg }} />

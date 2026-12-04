@@ -4,10 +4,10 @@ import { fitText } from "@remotion/layout-utils";
 
 // ------------------------------------------------------------------ types
 type Font = { family: string; weight: number; style: string };
-type SWord = { text: string; start: number; end: number; hl: boolean; role: "strict" | "hand" | "accent" };
+type SWord = { text: string; start: number; end: number; hl: boolean; role: "strict" | "hand" | "accent" | "headline" | "small" };
 export type ScenePage = {
-  start: number; end: number; mode: "sky" | "behind" | "lower" | "side" | "overlay"; box: number[]; frame0: number;
-  colors: { main: string; accent: string; extrude: string; extrudeAccent: string; hand: string };
+  start: number; end: number; mode: "sky" | "behind" | "lower" | "side" | "overlay"; style?: string; box: number[]; frame0: number;
+  colors: { main: string; accent: string; extrude: string; extrudeAccent: string; hand: string; headline?: string; small?: string };
   anim: "flip" | "depth" | "swing"; tilt: number;
   fonts: { strict: Font; hand: Font; accent: Font };
   words: SWord[]; lines: number[][];
@@ -26,6 +26,8 @@ export const SCENE_FONTS: [string, string, string, string][] = [
   ["Caveat", "caveat", "700", "normal"], ["Marck Script", "marck-script", "400", "normal"],
   ["Great Vibes", "great-vibes", "400", "normal"], ["Lobster", "lobster", "400", "normal"],
   ["Playfair Display", "playfair-display", "900", "italic"], ["Playfair Display", "playfair-display", "700", "italic"],
+  ["Fira Sans Extra Condensed", "fira-sans-extra-condensed", "900", "normal"], ["Unbounded", "unbounded", "700", "normal"],
+  ["Cormorant Garamond", "cormorant-garamond", "300", "normal"],
 ];
 export const sceneFontFaces = (url: (f: string) => string) =>
   SCENE_FONTS.flatMap(([fam, file, w, st]) => [
@@ -146,6 +148,68 @@ const PageView: React.FC<{ pg: ScenePage; pl: Placement; track: number[][]; cuts
   );
 };
 
+// ------------------------------------------------------------------ poster (стиль alex.amadeo)
+export const POSTER_HEAD = "'Fira Sans Extra Condensed'";
+export const POSTER_SMALL = "'Unbounded'";
+export const POSTER_SERIF = "'Cormorant Garamond'";
+const HEAD_STRETCH = 1.32; // узкий шрифт вытягиваем по высоте, как в образце
+
+const PosterPage: React.FC<{ pg: ScenePage; pl: Placement; track: number[][]; cuts: number[] }> = ({ pg, pl, track, cuts }) => {
+  const frame = useCurrentFrame();
+  const { fps, width, height } = useVideoConfig();
+  const pos = useTracked(pg, track, cuts);
+  const boxW = pg.box[2] * pl.w;
+  const head = pg.words.filter((w) => w.role === "headline");
+  const small = pg.words.filter((w) => w.role === "small");
+  const headText = head.map((w) => w.text).join(" ");
+  let hs = 0;
+  if (head.length) {
+    try { hs = fitText({ text: headText, withinWidth: boxW, fontFamily: POSTER_HEAD, fontWeight: 900 }).fontSize; } catch (e) { hs = 200; }
+    hs = Math.min(hs, (height > width ? height : width) * 0.185 / HEAD_STRETCH);
+  }
+  const ss = (height > width ? width : height) * (head.length ? 0.052 : 0.05);
+  const endF = Math.round(pg.end * fps);
+  const exit = interpolate(frame, [endF - 3, endF + 2], [1, 0], clamp);
+  const px = pl.left + pos.x * pl.w, py = pl.top + pos.y * pl.h;
+  const hStart = head.length ? Math.round(head[0].start * fps) - 3 : 0;
+  const hp = spring({ frame: frame - hStart, fps, config: { damping: 18, stiffness: 200, mass: 0.7 } });
+  // мелкие слова — строками до ~22 символов
+  const lines: SWord[][] = []; let cur: SWord[] = [];
+  for (const w of small) {
+    const ln = cur.reduce((a, x) => a + x.text.length + 1, 0) + w.text.length;
+    if (cur.length && ln > (head.length ? 24 : 20)) { lines.push(cur); cur = []; }
+    cur.push(w);
+  }
+  if (cur.length) lines.push(cur);
+  return (
+    <div style={{ position: "absolute", left: px, top: py, width: boxW, translate: "-50% -50%", opacity: exit,
+      scale: String(pos.s), display: "flex", justifyContent: "center" }}>
+    <div style={{ display: "flex", flexDirection: "column", alignItems: head.length ? "flex-start" : "center", maxWidth: boxW }}>
+      {head.length ? (
+        <div style={{ fontFamily: POSTER_HEAD, fontWeight: 900, fontSize: hs, lineHeight: 0.86, color: pg.colors.headline,
+          whiteSpace: "nowrap", transform: `scaleY(${HEAD_STRETCH})`, transformOrigin: "center bottom",
+          letterSpacing: "-0.005em", opacity: interpolate(hp, [0, 0.4], [0, 1], clamp), scale: String(interpolate(hp, [0, 1], [1.08, 1])),
+          textShadow: "0 6px 30px rgba(0,0,0,0.18)" }}>{headText}</div>
+      ) : null}
+      <div style={{ marginTop: head.length ? hs * 0.08 : 0, paddingLeft: head.length ? hs * 0.02 : 0, display: "flex", flexDirection: "column", gap: ss * 0.02,
+        alignItems: head.length ? "flex-start" : "center" }}>
+        {lines.map((ln, i) => {
+          const sF = Math.round(ln[0].start * fps) - 2;
+          const sp = spring({ frame: frame - sF, fps, config: { damping: 16, stiffness: 220 } });
+          return (
+            <div key={i} style={{ fontFamily: POSTER_SMALL, fontWeight: 700, fontSize: ss, lineHeight: 1.0, color: pg.colors.small,
+              whiteSpace: "nowrap", textShadow: "0 2px 10px rgba(0,0,0,0.45), 0 0 2px rgba(0,0,0,0.3)",
+              opacity: interpolate(sp, [0, 0.5], [0, 1], clamp), translate: `0 ${interpolate(sp, [0, 1], [ss * 0.6, 0])}px` }}>
+              {head.length ? "• " : ""}{ln.map((w) => w.text).join(" ")}
+            </div>
+          );
+        })}
+      </div>
+    </div>
+    </div>
+  );
+};
+
 // ------------------------------------------------------------------ layer
 export const SceneCaptions: React.FC<{ data: SceneData; pl: Placement; cuts: number[]; layer: "back" | "front" | "overlay" }> = ({ data, pl, cuts, layer }) => {
   const frame = useCurrentFrame();
@@ -153,5 +217,7 @@ export const SceneCaptions: React.FC<{ data: SceneData; pl: Placement; cuts: num
   const t = frame / fps;
   const layerOf = (m: string) => (m === "overlay" ? "overlay" : m === "lower" ? "front" : "back");
   const pages = data.pages.filter((pg) => layerOf(pg.mode) === layer && t >= pg.start - 0.1 && t <= pg.end + 0.1);
-  return <>{pages.map((pg, i) => <PageView key={`${pg.start}-${i}`} pg={pg} pl={pl} track={data.track} cuts={cuts} />)}</>;
+  return <>{pages.map((pg, i) => pg.style === "poster"
+    ? <PosterPage key={`${pg.start}-${i}`} pg={pg} pl={pl} track={data.track} cuts={cuts} />
+    : <PageView key={`${pg.start}-${i}`} pg={pg} pl={pl} track={data.track} cuts={cuts} />)}</>;
 };

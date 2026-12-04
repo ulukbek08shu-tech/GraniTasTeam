@@ -510,17 +510,25 @@ def build_props(name, preview=False):
         "drift": z.get("drift", True), "focusY": z.get("focusY", 0.38), "focusX": z.get("focusX", 0.5),
         "inserts": inserts, "progressBar": cr.get("progressBar", True), "jobDir": f"jobs/{name}",
         "scene": None, "segCuts": c["cuts"], "broll": broll,
+        "grade": cr.get("grade") or ("saturate(0.82) contrast(0.93) sepia(0.14) brightness(1.03)" if cap.get("theme") == "poster" else ""),
         "fgSrc": f"jobs/{name}/fg.webm" if os.path.exists(os.path.join(PUBLIC, "jobs", name, "fg.webm")) else None,
     }
     if cap.get("style", "scene") == "scene" and os.path.exists(os.path.join(WORK, name, "scene.json")):
         sys.path.insert(0, os.path.join(ROOT, "pipeline"))
         from styler import style_pages
         sp, track, has_fg = style_pages(os.path.join(WORK, name), cap_pages, cr, fps)
+        tdur = float(cr.get("title", {}).get("duration", 0)) if cr.get("title", {}).get("text") else 0
+        if cap.get("theme") == "poster" and tdur:  # пока висит заголовок-постер, верхние субтитры не показываем
+            sp = [pg for pg in sp if pg["end"] > tdur + 0.2]
+            for pg in sp: pg["start"] = max(pg["start"], tdur + 0.1)
         for pg in sp:  # над B-roll субтитры не привязаны к сцене
             if any(pg["start"] < b["start"] + b["duration"] and pg["end"] > b["start"] for b in broll):
-                pg["mode"] = "overlay"; pg["box"] = [0.08, 0.58, 0.84, 0.17] if H > W else [0.15, 0.68, 0.7, 0.18]
+                pg["mode"] = "overlay"
+                pg["box"] = [0.05, 0.13, 0.9, 0.24] if pg.get("style") == "poster" else ([0.08, 0.58, 0.84, 0.17] if H > W else [0.15, 0.68, 0.7, 0.18])
         props["scene"] = {"pages": sp, "track": track, "fg": f"jobs/{name}/fg.webm" if has_fg else None}
         props["captions"]["enabled"] = False
+        pc = next((pg["colors"].get("headline") for pg in sp if pg.get("style") == "poster"), None)
+        if pc: props["captions"]["posterColor"] = pc
         if cr.get("sfx", {}).get("auto", True):  # звуки на появление встроенного текста
             last = -9
             for pg in sp:

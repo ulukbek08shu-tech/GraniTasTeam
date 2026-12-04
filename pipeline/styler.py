@@ -13,6 +13,26 @@ THEMES = {
 }
 SMALL = set("и в во на у от из за без для по к ко с со о об а но что чтобы как это же ли бы то не ни раз вы я мы он она они ты его её их мой твой ваш наш".split())
 BRAND = [(255, 201, 60), (255, 46, 77), (255, 255, 255)]
+# «постер» (образец alex.amadeo): один насыщенный цвет заголовка на весь ролик
+POSTER_COLORS = {
+    "красный": "#8E1B1B", "синий": "#1F56A6", "желтый": "#F4C63D", "зеленый": "#7CF03C",
+    "оранжевый": "#F2701D", "розовый": "#E8457A", "бирюзовый": "#13928F", "фиолетовый": "#5B2A86", "белый": "#FFFFFF",
+}
+
+
+def pick_poster_color(bg_rgb, want=None):
+    if want:
+        return POSTER_COLORS.get(want.lower().replace("ё", "е"), want)
+    best, bc = None, -1
+    for name, hx in POSTER_COLORS.items():
+        if name == "белый": continue
+        rgb = tuple(int(hx[i:i + 2], 16) for i in (1, 3, 5))
+        c = contrast(rgb, bg_rgb)
+        h1 = colorsys.rgb_to_hsv(*[v / 255 for v in rgb])[0]; h0 = colorsys.rgb_to_hsv(*[v / 255 for v in bg_rgb])[0]
+        harmony = 1 + 0.4 * abs(abs(h1 - h0) - 0.5) * -2 + 0.4  # ближе к противоположному оттенку — лучше
+        score = c * harmony
+        if score > bc: best, bc = hx, score
+    return best
 
 
 def lum(rgb):
@@ -86,6 +106,8 @@ def style_pages(work_dir, cap_pages, cr, fps):
     cc = cr.get("captions", {})
     theme = THEMES.get(cc.get("theme", "modern"), THEMES["modern"])
     safe_top, safe_bot, safe_r = (0.11, 0.22, 0.14) if vertical else (0.06, 0.12, 0.04)
+    poster = cc.get("theme") == "poster"
+    poster_color = None
     out = []; behind_count = 0
     for k, pg in enumerate(cap_pages):
         f0 = min(len(scene["frames"]) - 1, int(round(pg["start"] * fps)))
@@ -133,6 +155,19 @@ def style_pages(work_dir, cap_pages, cr, fps):
         else:
             bg = (128, 128, 128)
         colors = pick_colors(bg, scene["palette"])
+        if poster:
+            # постер: всегда верхняя треть, полная ширина; заголовок — главное слово в цвете ролика
+            if poster_color is None: poster_color = pick_poster_color(bg, cc.get("posterColor"))
+            box = [vx0 + vw * 0.05, vy0 + vh * (safe_top + 0.02), vw * 0.9, vh * 0.24]
+            hl_idx = [i for i, w in enumerate(pg["words"]) if w["hl"]]
+            # постер закреплён на экране (как в образце): поверх видео, без зума и трекинга
+            box = [0.05, safe_top + 0.02, 0.9, 0.24]
+            out.append({"start": pg["start"], "end": pg["end"], "mode": "overlay", "style": "poster", "box": [round(v, 4) for v in box],
+                        "frame0": f0, "colors": {**colors, "headline": poster_color, "small": "#FFFFFF"},
+                        "words": [{**w, "role": "headline" if i in hl_idx else "small",
+                                   "text": w["text"].upper() if i in hl_idx else w["text"].lower()} for i, w in enumerate(pg["words"])],
+                        "lines": [], "fonts": {}, "anim": "poster", "tilt": 0})
+            continue
         lines = make_lines([w.upper() if r == "strict" else w for w, r in zip(words, rl)], rl)
         acc = theme["accents"][k % len(theme["accents"])]
         fonts = {"strict": theme["strict"], "hand": theme["hand"], "accent": acc}
