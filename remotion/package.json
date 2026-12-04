@@ -11,6 +11,7 @@
   "license": "ISC",
   "dependencies": {
     "@remotion/cli": "^4.0.548",
+    "@remotion/layout-utils": "^4.0.548",
     "@remotion/media": "^4.0.548",
     "@remotion/media-utils": "^4.0.548",
     "@remotion/renderer": "^4.0.548",

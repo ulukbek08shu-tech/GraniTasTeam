@@ -4,6 +4,8 @@ import {
   continueRender, delayRender,
 } from "remotion";
 import { Video } from "@remotion/media";
+import { OffthreadVideo } from "remotion";
+import { SceneCaptions, SceneData, sceneFontFaces } from "./SceneCaptions";
 
 // ------------------------------------------------------------------ types
 type Word = { text: string; start: number; end: number; hl: boolean };
@@ -21,6 +23,7 @@ export type MontageProps = {
   captions: { pages: Page[]; position: number; uppercase: boolean; color: string; activeColor: string; highlightBg: string; enabled: boolean };
   cuts: number[]; zooms: { start: number; end: number; scale: number }[]; drift: boolean; focusY: number; focusX: number;
   inserts: Insert[]; progressBar: boolean; jobDir: string;
+  scene?: SceneData | null; segCuts?: number[];
 };
 
 const FONT = "MontageInter, Inter, 'Noto Color Emoji', sans-serif";
@@ -36,6 +39,7 @@ const useFonts = () => {
       const faces = [["Inter-Black.otf", "900"], ["Inter-ExtraBold.otf", "800"], ["Inter-SemiBold.otf", "600"]].map(
         ([f, w]) => new FontFace("MontageInter", `url(${staticFile("fonts/" + f)})`, { weight: w }),
       );
+      faces.push(...sceneFontFaces((f) => staticFile(f)));
       fontsLoaded = Promise.all(faces.map((f) => f.load().then((ff) => { (document as any).fonts.add(ff); }))).then(() => undefined);
     }
     fontsLoaded.then(() => continueRender(handle)).catch(() => continueRender(handle));
@@ -330,7 +334,16 @@ export const Montage: React.FC<MontageProps> = (p) => {
           const k = Math.max(p.width / p.srcW, p.height / p.srcH);
           const w = p.srcW * k, h = p.srcH * k;
           const left = (p.width - w) * p.focusX, top = (p.height - h) * Math.min(1, Math.max(0, p.focusY));
-          return <Video src={staticFile(p.video)} muted style={{ position: "absolute", left, top, width: w, height: h }} />;
+          const pl = { left, top, w, h };
+          const vs = { position: "absolute" as const, left, top, width: w, height: h };
+          return (
+            <>
+              <Video src={staticFile(p.video)} muted style={vs} />
+              {p.scene ? <SceneCaptions data={p.scene} pl={pl} cuts={p.segCuts ?? p.cuts} layer="back" /> : null}
+              {p.scene?.fg ? <OffthreadVideo src={staticFile(p.scene.fg)} muted transparent style={vs} /> : null}
+              {p.scene ? <SceneCaptions data={p.scene} pl={pl} cuts={p.segCuts ?? p.cuts} layer="front" /> : null}
+            </>
+          );
         })() : null}
       </AbsoluteFill>
       {p.inserts.map((ins, i) => (

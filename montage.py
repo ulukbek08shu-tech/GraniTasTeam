@@ -375,7 +375,7 @@ def cmd_image(a):
             pass
         r["file"] = f"images/{fn}"; saved.append(r)
         print(f"  images/{fn}  {r['w']}x{r['h']}  {r['license']}  {(r['title'] or '')[:60]}")
-    cred = os.path.join(WORK, a.name, "credits.json")
+    cred = os.path.join(jdir(a.name), "credits.json")
     allc = json.load(open(cred)) if os.path.exists(cred) else []
     json.dump(allc + saved, open(cred, "w"), ensure_ascii=False, indent=1)
     print(f"[image] '{a.query}': {len(saved)} шт. -> remotion/public/jobs/{a.name}/images/")
@@ -434,15 +434,19 @@ def cmd_music(a):
 def build_props(name, preview=False):
     c = load(name, "cut.json"); cr = load(name, "creative.json")
     W, H = FORMATS[cr.get("format", "vertical")]
-    fps = c["fps"]; words = c["words"]
+    fps = c["fps"]; words = [dict(w) for w in c["words"]]
+    for k, v in (cr.get("fixes") or {}).items():  # исправления распознавания: {"2": "испортите"}
+        words[int(str(k).lstrip("w"))]["text"] = v
     hl = set(cr.get("highlights", []))
     # страницы субтитров
-    cap = cr["captions"]; maxc = cap.get("maxChars", 16); pages, cur = [], []
+    cap = cr["captions"]; scene_style = cap.get("style", "scene") == "scene" and os.path.exists(os.path.join(WORK, name, "scene.json"))
+    maxc = cap.get("sceneMaxChars", 24) if scene_style else cap.get("maxChars", 16); maxw = 5 if scene_style else 4
+    pages, cur = [], []
     for k, w in enumerate(words):
         txt = w["text"]
         ln = sum(len(words[j]["text"]) + 1 for j in cur) + len(txt)
         gap = (w["start"] - words[cur[-1]]["end"]) if cur else 0
-        if cur and (ln > maxc or gap > 0.45 or len(cur) >= 4): pages.append(cur); cur = []
+        if cur and (ln > maxc or gap > 0.45 or len(cur) >= maxw): pages.append(cur); cur = []
         cur.append(k)
         if re.search(r"[.!?…]$", txt): pages.append(cur); cur = []
     if cur: pages.append(cur)
@@ -496,7 +500,22 @@ def build_props(name, preview=False):
         "cuts": c["cuts"] if z.get("jumpCutZoom", True) else [], "zooms": zooms,
         "drift": z.get("drift", True), "focusY": z.get("focusY", 0.38), "focusX": z.get("focusX", 0.5),
         "inserts": inserts, "progressBar": cr.get("progressBar", True), "jobDir": f"jobs/{name}",
+        "scene": None, "segCuts": c["cuts"],
     }
+    if cap.get("style", "scene") == "scene" and os.path.exists(os.path.join(WORK, name, "scene.json")):
+        sys.path.insert(0, os.path.join(ROOT, "pipeline"))
+        from styler import style_pages
+        sp, track, has_fg = style_pages(os.path.join(WORK, name), cap_pages, cr, fps)
+        props["scene"] = {"pages": sp, "track": track, "fg": f"jobs/{name}/fg.webm" if has_fg else None}
+        props["captions"]["enabled"] = False
+        if cr.get("sfx", {}).get("auto", True):  # звуки на появление встроенного текста
+            last = -9
+            for pg in sp:
+                if pg["mode"] == "behind":
+                    sfx.append({"t": max(0, pg["start"] - 0.12), "name": "whoosh", "vol": 0.4}); last = pg["start"]
+                elif pg["start"] - last > 1.2:
+                    sfx.append({"t": pg["start"], "name": "swipe", "vol": 0.16}); last = pg["start"]
+            sfx[:] = [x for x in sfx if x["t"] < dur]
     return props, cr, sfx
 
 
