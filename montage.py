@@ -465,6 +465,12 @@ def build_props(name, preview=False):
     inserts = []
     for ins in cr.get("inserts", []):
         x = dict(ins); x["start"] = at(ins["at"]); x["duration"] = float(ins.get("duration", 2.5)); inserts.append(x)
+    # B-roll (процесс) с переходами
+    broll = []
+    if cr.get("broll"):
+        sys.path.insert(0, os.path.join(ROOT, "pipeline"))
+        from broll import resolve_broll
+        broll = resolve_broll(name, cr["broll"], at, os.path.exists(os.path.join(PUBLIC, "jobs", name, "fg.webm")))
     # зумы
     z = cr.get("zoom", {}); dur = c["duration"]
     zooms = []
@@ -472,7 +478,7 @@ def build_props(name, preview=False):
         last = -9
         for k in sorted(hl):
             if k < len(words) and words[k]["start"] - last > 1.5:
-                zooms.append({"start": words[k]["start"] - 0.05, "end": words[k]["start"] + 1.1, "scale": 1.18})
+                zooms.append({"start": words[k]["start"] - 0.04, "end": words[k]["start"] + z.get("punchHold", 1.2), "scale": z.get("punchScale", 1.22)})
                 last = words[k]["start"]
     # звуки
     sfx = []
@@ -492,6 +498,9 @@ def build_props(name, preview=False):
                     sfx.append({"t": w["start"], "name": "pop", "vol": 0.28}); last = w["start"]
     for e in cr.get("sfx", {}).get("extra", []):
         sfx.append({"t": at(e["at"]), "name": e["name"], "vol": e.get("vol", 0.5)})
+    for b in broll:
+        if b.get("maskIn") == "whip": sfx.append({"t": max(0, b["start"] - 0.15), "name": "whoosh", "vol": 0.45})
+        if b.get("maskOut") == "whip": sfx.append({"t": max(0, b["start"] + b["duration"] - 0.2), "name": "whoosh_down", "vol": 0.4})
     sfx = [s for s in sfx if s["t"] < dur]
     props = {
         "video": f"jobs/{name}/cut.mp4", "fps": fps, "width": W, "height": H,
@@ -500,12 +509,16 @@ def build_props(name, preview=False):
         "cuts": c["cuts"] if z.get("jumpCutZoom", True) else [], "zooms": zooms,
         "drift": z.get("drift", True), "focusY": z.get("focusY", 0.38), "focusX": z.get("focusX", 0.5),
         "inserts": inserts, "progressBar": cr.get("progressBar", True), "jobDir": f"jobs/{name}",
-        "scene": None, "segCuts": c["cuts"],
+        "scene": None, "segCuts": c["cuts"], "broll": broll,
+        "fgSrc": f"jobs/{name}/fg.webm" if os.path.exists(os.path.join(PUBLIC, "jobs", name, "fg.webm")) else None,
     }
     if cap.get("style", "scene") == "scene" and os.path.exists(os.path.join(WORK, name, "scene.json")):
         sys.path.insert(0, os.path.join(ROOT, "pipeline"))
         from styler import style_pages
         sp, track, has_fg = style_pages(os.path.join(WORK, name), cap_pages, cr, fps)
+        for pg in sp:  # над B-roll субтитры не привязаны к сцене
+            if any(pg["start"] < b["start"] + b["duration"] and pg["end"] > b["start"] for b in broll):
+                pg["mode"] = "overlay"; pg["box"] = [0.08, 0.58, 0.84, 0.17] if H > W else [0.15, 0.68, 0.7, 0.18]
         props["scene"] = {"pages": sp, "track": track, "fg": f"jobs/{name}/fg.webm" if has_fg else None}
         props["captions"]["enabled"] = False
         if cr.get("sfx", {}).get("auto", True):  # звуки на появление встроенного текста
@@ -549,6 +562,15 @@ def cmd_render(a):
         mix.append("[music]"); n += 1
     else:
         fl.append("[sc]anullsink")
+    for k, b in enumerate(props.get("broll", [])):
+        if not b.get("audio"): continue
+        lead = min(b["jlead"], b["start"], b["in"]); tot = lead + b["duration"] + b["ltail"]
+        ins += ["-ss", f"{b['in'] - lead:.3f}", "-t", f"{tot:.3f}", "-i", os.path.join(pub, b["src"])]
+        ms = int((b["start"] - lead) * 1000)
+        fl.append(f"[{n}:a]aformat=sample_rates=48000:channel_layouts=stereo,volume={b['vol']},"
+                  f"afade=t=in:d={max(0.05, lead):.3f},afade=t=out:st={max(0, tot - max(0.05, b['ltail'])):.3f}:d={max(0.05, b['ltail']):.3f},"
+                  f"adelay={ms}|{ms}[b{k}]")
+        mix.append(f"[b{k}]"); n += 1
     sfxdir = os.path.join(ROOT, "assets", "sfx")
     for k, s in enumerate(sfx):
         f = os.path.join(sfxdir, s["name"] + ".wav")

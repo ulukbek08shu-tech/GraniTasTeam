@@ -6,7 +6,7 @@ import { fitText } from "@remotion/layout-utils";
 type Font = { family: string; weight: number; style: string };
 type SWord = { text: string; start: number; end: number; hl: boolean; role: "strict" | "hand" | "accent" };
 export type ScenePage = {
-  start: number; end: number; mode: "sky" | "behind" | "lower" | "side"; box: number[]; frame0: number;
+  start: number; end: number; mode: "sky" | "behind" | "lower" | "side" | "overlay"; box: number[]; frame0: number;
   colors: { main: string; accent: string; extrude: string; extrudeAccent: string; hand: string };
   anim: "flip" | "depth" | "swing"; tilt: number;
   fonts: { strict: Font; hand: Font; accent: Font };
@@ -55,8 +55,9 @@ const useTracked = (pg: ScenePage, track: number[][], cuts: number[]) => {
     fi = Math.min(Math.max(pg.frame0, segEnd), track.length - 1);
   }
   const f0 = Math.min(pg.frame0, track.length - 1);
-  const M = mul(track[fi], inv(track[f0]));
   const cx = pg.box[0] + pg.box[2] / 2, cy = pg.box[1] + pg.box[3] / 2;
+  if (pg.mode === "overlay") return { x: cx, y: cy, s: 1, rot: 0 };
+  const M = mul(track[fi], inv(track[f0]));
   return { x: M[0] * cx + M[1] * cy + M[2], y: M[3] * cx + M[4] * cy + M[5], s: Math.sqrt(Math.abs(M[0] * M[4] - M[1] * M[3])), rot: Math.atan2(M[3], M[0]) };
 };
 
@@ -146,10 +147,11 @@ const PageView: React.FC<{ pg: ScenePage; pl: Placement; track: number[][]; cuts
 };
 
 // ------------------------------------------------------------------ layer
-export const SceneCaptions: React.FC<{ data: SceneData; pl: Placement; cuts: number[]; layer: "back" | "front" }> = ({ data, pl, cuts, layer }) => {
+export const SceneCaptions: React.FC<{ data: SceneData; pl: Placement; cuts: number[]; layer: "back" | "front" | "overlay" }> = ({ data, pl, cuts, layer }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
   const t = frame / fps;
-  const pages = data.pages.filter((pg) => (layer === "front") === (pg.mode === "lower") && t >= pg.start - 0.1 && t <= pg.end + 0.1);
+  const layerOf = (m: string) => (m === "overlay" ? "overlay" : m === "lower" ? "front" : "back");
+  const pages = data.pages.filter((pg) => layerOf(pg.mode) === layer && t >= pg.start - 0.1 && t <= pg.end + 0.1);
   return <>{pages.map((pg, i) => <PageView key={`${pg.start}-${i}`} pg={pg} pl={pl} track={data.track} cuts={cuts} />)}</>;
 };

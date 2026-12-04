@@ -6,6 +6,7 @@ import {
 import { Video } from "@remotion/media";
 import { OffthreadVideo } from "remotion";
 import { SceneCaptions, SceneData, sceneFontFaces } from "./SceneCaptions";
+import { BrollLayer, BrollItem } from "./Broll";
 
 // ------------------------------------------------------------------ types
 type Word = { text: string; start: number; end: number; hl: boolean };
@@ -23,7 +24,7 @@ export type MontageProps = {
   captions: { pages: Page[]; position: number; uppercase: boolean; color: string; activeColor: string; highlightBg: string; enabled: boolean };
   cuts: number[]; zooms: { start: number; end: number; scale: number }[]; drift: boolean; focusY: number; focusX: number;
   inserts: Insert[]; progressBar: boolean; jobDir: string;
-  scene?: SceneData | null; segCuts?: number[];
+  scene?: SceneData | null; segCuts?: number[]; broll?: BrollItem[]; fgSrc?: string | null;
 };
 
 const FONT = "MontageInter, Inter, 'Noto Color Emoji', sans-serif";
@@ -60,7 +61,10 @@ const useCamera = (p: MontageProps) => {
   if (p.drift) scale *= interpolate(t, [segStart, Math.max(segStart + 0.1, segEnd)], [1, 1.035], clamp);
   for (const z of p.zooms) {
     if (t < z.start || t > z.end + 0.5) continue;
-    const e = interpolate(t, [z.start, z.start + 0.22, z.end - 0.3, z.end], [0, 1, 1, 0], { ...clamp, easing: ease });
+    // удар: быстрый влёт с небольшим перелётом, удержание, мягкий отпуск
+    const e = t < z.start + 0.22
+      ? interpolate(t, [z.start, z.start + 0.09, z.start + 0.22], [0, 1.1, 1], { ...clamp, easing: Easing.out(Easing.quad) })
+      : interpolate(t, [z.end - 0.35, z.end], [1, 0], { ...clamp, easing: Easing.inOut(Easing.cubic) });
     scale *= 1 + (z.scale - 1) * e;
   }
   return scale;
@@ -326,6 +330,9 @@ export const Montage: React.FC<MontageProps> = (p) => {
     if (!["text", "number", "list"].includes(ins.type)) continue;
     blur = Math.max(blur, interpolate(t, [ins.start, ins.start + 0.2, ins.start + ins.duration - 0.2, ins.start + ins.duration], [0, 14, 14, 0], clamp));
   }
+  const kc = Math.max(p.width / p.srcW, p.height / p.srcH);
+  const plMain = { left: (p.width - p.srcW * kc) * p.focusX, top: (p.height - p.srcH * kc) * Math.min(1, Math.max(0, p.focusY)), w: p.srcW * kc, h: p.srcH * kc };
+  const origin = `${p.focusX * 100}% ${p.focusY * 100}%`;
   return (
     <AbsoluteFill style={{ backgroundColor: "#000" }}>
       <AbsoluteFill style={{ scale: String(scale), transformOrigin: `${p.focusX * 100}% ${p.focusY * 100}%`, filter: blur ? `blur(${blur}px)` : undefined }}>
@@ -346,6 +353,8 @@ export const Montage: React.FC<MontageProps> = (p) => {
           );
         })() : null}
       </AbsoluteFill>
+      {p.broll?.length ? <BrollLayer items={p.broll} jobDir={p.jobDir} fg={p.fgSrc ?? null} pl={plMain} camScale={scale} origin={origin} /> : null}
+      {p.scene ? <SceneCaptions data={p.scene} pl={{ left: 0, top: 0, w: p.width, h: p.height }} cuts={p.segCuts ?? p.cuts} layer="overlay" /> : null}
       {p.inserts.map((ins, i) => (
         <Sequence key={i} from={Math.round(ins.start * fps)} durationInFrames={Math.max(1, Math.round(ins.duration * fps))} layout="none">
           <InsertView ins={ins} p={p} durF={Math.round(ins.duration * fps)} />
