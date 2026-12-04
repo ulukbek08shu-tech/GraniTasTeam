@@ -1,0 +1,348 @@
+import React from "react";
+import {
+  AbsoluteFill, Easing, Img, interpolate, Sequence, spring, staticFile, useCurrentFrame, useVideoConfig,
+  continueRender, delayRender,
+} from "remotion";
+import { Video } from "@remotion/media";
+
+// ------------------------------------------------------------------ types
+type Word = { text: string; start: number; end: number; hl: boolean };
+type Page = { start: number; end: number; words: Word[] };
+type Insert = {
+  type: "image" | "text" | "number" | "list" | "emoji";
+  start: number; duration: number;
+  src?: string; layout?: "full" | "top" | "pip"; caption?: string;
+  text?: string; sub?: string; value?: string; prefix?: string; suffix?: string; label?: string;
+  title?: string; items?: string[]; emoji?: string; color?: string;
+};
+export type MontageProps = {
+  video: string; fps: number; width: number; height: number; durationInFrames: number; srcW: number; srcH: number;
+  title: { text?: string; duration?: number; sub?: string };
+  captions: { pages: Page[]; position: number; uppercase: boolean; color: string; activeColor: string; highlightBg: string; enabled: boolean };
+  cuts: number[]; zooms: { start: number; end: number; scale: number }[]; drift: boolean; focusY: number; focusX: number;
+  inserts: Insert[]; progressBar: boolean; jobDir: string;
+};
+
+const FONT = "MontageInter, Inter, 'Noto Color Emoji', sans-serif";
+const clamp = { extrapolateLeft: "clamp", extrapolateRight: "clamp" } as const;
+const ease = Easing.bezier(0.16, 1, 0.3, 1);
+
+// ------------------------------------------------------------------ fonts
+let fontsLoaded: Promise<void> | null = null;
+const useFonts = () => {
+  const [handle] = React.useState(() => delayRender("fonts"));
+  React.useEffect(() => {
+    if (!fontsLoaded) {
+      const faces = [["Inter-Black.otf", "900"], ["Inter-ExtraBold.otf", "800"], ["Inter-SemiBold.otf", "600"]].map(
+        ([f, w]) => new FontFace("MontageInter", `url(${staticFile("fonts/" + f)})`, { weight: w }),
+      );
+      fontsLoaded = Promise.all(faces.map((f) => f.load().then((ff) => { (document as any).fonts.add(ff); }))).then(() => undefined);
+    }
+    fontsLoaded.then(() => continueRender(handle)).catch(() => continueRender(handle));
+  }, [handle]);
+};
+
+// ------------------------------------------------------------------ zoom / camera
+const useCamera = (p: MontageProps) => {
+  const frame = useCurrentFrame();
+  const t = frame / p.fps;
+  const total = p.durationInFrames / p.fps;
+  let seg = 0;
+  while (seg < p.cuts.length && p.cuts[seg] <= t + 1e-4) seg++;
+  const segStart = seg === 0 ? 0 : p.cuts[seg - 1];
+  const segEnd = seg < p.cuts.length ? p.cuts[seg] : total;
+  // смена крупности на каждом стыке прячет джамп-каты
+  let scale = p.cuts.length ? (seg % 2 === 1 ? 1.13 : 1.0) : 1.0;
+  if (p.drift) scale *= interpolate(t, [segStart, Math.max(segStart + 0.1, segEnd)], [1, 1.035], clamp);
+  for (const z of p.zooms) {
+    if (t < z.start || t > z.end + 0.5) continue;
+    const e = interpolate(t, [z.start, z.start + 0.22, z.end - 0.3, z.end], [0, 1, 1, 0], { ...clamp, easing: ease });
+    scale *= 1 + (z.scale - 1) * e;
+  }
+  return scale;
+};
+
+// ------------------------------------------------------------------ captions
+const Captions: React.FC<{ p: MontageProps }> = ({ p }) => {
+  const frame = useCurrentFrame();
+  const { fps, width, height } = useVideoConfig();
+  const t = frame / fps;
+  const c = p.captions;
+  if (!c.enabled) return null;
+  const page = c.pages.find((pg) => t >= pg.start - 0.02 && t < pg.end + 0.02);
+  if (!page) return null;
+  const vertical = height > width;
+  const fs = vertical ? width * 0.082 : height * 0.075;
+  const inFrame = Math.round(page.start * fps);
+  const pop = spring({ frame: frame - inFrame, fps, config: { damping: 14, stiffness: 220, mass: 0.6 } });
+  return (
+    <AbsoluteFill style={{ justifyContent: "flex-start", alignItems: "center", pointerEvents: "none" }}>
+      <div
+        style={{
+          position: "absolute", top: `${c.position * 100}%`, translate: "0 -50%", width: "88%",
+          display: "flex", flexWrap: "wrap", justifyContent: "center", alignItems: "center", columnGap: fs * 0.32, rowGap: fs * 0.1,
+          scale: String(interpolate(pop, [0, 1], [0.7, 1])), opacity: interpolate(pop, [0, 0.4], [0, 1], clamp),
+        }}
+      >
+        {page.words.map((w, i) => {
+          const active = t >= w.start && t < w.end + 0.05;
+          const said = t >= w.start;
+          const txt = c.uppercase ? w.text.toUpperCase() : w.text;
+          const wf = Math.round(w.start * fps);
+          const wPop = spring({ frame: frame - wf, fps, config: { damping: 10, stiffness: 260, mass: 0.5 } });
+          if (w.hl) {
+            return (
+              <span key={i} style={{
+                display: "inline-block", whiteSpace: "nowrap", margin: `0 ${fs * 0.08}px`,
+                fontFamily: FONT, fontWeight: 900, fontSize: fs * 1.12, lineHeight: 1.1, color: "#fff",
+                background: said ? c.highlightBg : "rgba(0,0,0,0.0)", padding: `${fs * 0.02}px ${fs * 0.18}px`, borderRadius: fs * 0.16,
+                rotate: said ? `${interpolate(wPop, [0, 1], [-8, -2.5])}deg` : "0deg",
+                scale: said ? String(interpolate(wPop, [0, 1], [1.35, 1.06])) : "1",
+                WebkitTextStroke: said ? "0px" : `${fs * 0.1}px #000`, paintOrder: "stroke fill",
+                textShadow: "0 6px 18px rgba(0,0,0,0.45)", boxShadow: said ? "0 10px 30px rgba(0,0,0,0.35)" : "none",
+              }}>{txt}</span>
+            );
+          }
+          return (
+            <span key={i} style={{
+              fontFamily: FONT, fontWeight: 900, fontSize: fs, lineHeight: 1.1,
+              color: active ? c.activeColor : c.color, WebkitTextStroke: `${fs * 0.11}px #000`, paintOrder: "stroke fill",
+              textShadow: "0 6px 16px rgba(0,0,0,0.5)", scale: active ? String(interpolate(wPop, [0, 1], [1.1, 1.03])) : "1", display: "inline-block", whiteSpace: "nowrap", margin: `0 ${fs * 0.05}px`,
+            }}>{txt}</span>
+          );
+        })}
+      </div>
+    </AbsoluteFill>
+  );
+};
+
+// ------------------------------------------------------------------ title
+const Title: React.FC<{ p: MontageProps }> = ({ p }) => {
+  const frame = useCurrentFrame();
+  const { fps, width, height } = useVideoConfig();
+  const tt = p.title;
+  if (!tt?.text) return null;
+  const durF = Math.round((tt.duration ?? 3) * fps);
+  if (frame > durF + 10) return null;
+  const vertical = height > width;
+  const fs = vertical ? width * 0.072 : height * 0.07;
+  const inn = spring({ frame, fps, config: { damping: 13, stiffness: 160 } });
+  const out = interpolate(frame, [durF - 8, durF + 4], [1, 0], { ...clamp, easing: Easing.in(Easing.cubic) });
+  const lines = tt.text.split("\n");
+  return (
+    <AbsoluteFill style={{ alignItems: "center" }}>
+      <div style={{
+        position: "absolute", top: vertical ? "13%" : "8%", display: "flex", flexDirection: "column", alignItems: "center",
+        gap: fs * 0.12, opacity: out, scale: String(interpolate(inn, [0, 1], [0.6, 1]) * interpolate(out, [0, 1], [0.85, 1])),
+        rotate: `${interpolate(inn, [0, 1], [-6, -2])}deg`, maxWidth: "90%",
+      }}>
+        {lines.map((l, i) => {
+          const li = spring({ frame: frame - 3 - i * 4, fps, config: { damping: 14, stiffness: 180 } });
+          return (
+            <div key={i} style={{
+              fontFamily: FONT, fontWeight: 900, fontSize: fs, lineHeight: 1.05, textTransform: "uppercase",
+              background: i % 2 ? p.captions.highlightBg : "#fff", color: i % 2 ? "#fff" : "#111",
+              padding: `${fs * 0.1}px ${fs * 0.3}px`, borderRadius: fs * 0.18, textAlign: "center",
+              boxShadow: "0 14px 40px rgba(0,0,0,0.4)", translate: `${interpolate(li, [0, 1], [i % 2 ? 120 : -120, 0])}px 0`,
+              opacity: interpolate(li, [0, 0.5], [0, 1], clamp),
+            }}>{l}</div>
+          );
+        })}
+        {tt.sub ? (
+          <div style={{ fontFamily: FONT, fontWeight: 800, fontSize: fs * 0.5, color: "#fff", textShadow: "0 3px 12px rgba(0,0,0,.8)",
+            opacity: interpolate(frame, [10, 18], [0, 1], clamp) }}>{tt.sub}</div>
+        ) : null}
+      </div>
+    </AbsoluteFill>
+  );
+};
+
+// ------------------------------------------------------------------ inserts
+const useInOut = (durF: number) => {
+  const frame = useCurrentFrame();
+  const { fps } = useVideoConfig();
+  const inn = spring({ frame, fps, config: { damping: 15, stiffness: 170 } });
+  const out = interpolate(frame, [durF - 7, durF], [1, 0], { ...clamp, easing: Easing.in(Easing.cubic) });
+  return { frame, fps, inn, out };
+};
+
+const ImageInsert: React.FC<{ ins: Insert; p: MontageProps; durF: number }> = ({ ins, p, durF }) => {
+  const { frame, inn, out } = useInOut(durF);
+  const { width, height } = useVideoConfig();
+  const src = staticFile(`${p.jobDir}/${ins.src}`);
+  const kb = interpolate(frame, [0, durF], [1.04, 1.16]);
+  const layout = ins.layout ?? "top";
+  if (layout === "full") {
+    return (
+      <AbsoluteFill style={{ opacity: Math.min(out, interpolate(inn, [0, 0.6], [0, 1], clamp)), backgroundColor: "#000" }}>
+        <Img src={src} style={{ width: "100%", height: "100%", objectFit: "cover", scale: String(kb * interpolate(inn, [0, 1], [1.25, 1])) }} />
+        <AbsoluteFill style={{ background: "radial-gradient(ellipse at center, rgba(0,0,0,0) 55%, rgba(0,0,0,0.55) 100%)" }} />
+        {ins.caption ? <Label text={ins.caption} top={height > width ? "16%" : "10%"} inn={inn} /> : null}
+      </AbsoluteFill>
+    );
+  }
+  const vertical = height > width;
+  const pip = layout === "pip";
+  const boxW = pip ? width * (vertical ? 0.46 : 0.3) : width * (vertical ? 0.86 : 0.5);
+  const boxH = pip ? boxW * 0.75 : vertical ? height * 0.34 : height * 0.55;
+  return (
+    <AbsoluteFill>
+      <div style={{
+        position: "absolute", left: pip ? width * 0.06 : (width - boxW) / 2, top: vertical ? height * (pip ? 0.12 : 0.1) : height * 0.1,
+        width: boxW, height: boxH, borderRadius: 34, overflow: "hidden", border: "6px solid #fff",
+        boxShadow: "0 30px 80px rgba(0,0,0,0.55)", opacity: out,
+        scale: String(interpolate(inn, [0, 1], [0.4, 1]) * interpolate(out, [0, 1], [0.7, 1])),
+        rotate: `${interpolate(inn, [0, 1], [-12, pip ? -3 : -1.5])}deg`, translate: `0 ${interpolate(inn, [0, 1], [-200, 0])}px`,
+      }}>
+        <Img src={src} style={{ width: "100%", height: "100%", objectFit: "cover", scale: String(kb) }} />
+      </div>
+      {ins.caption ? <Label text={ins.caption} top={`${((vertical ? height * 0.1 : height * 0.1) + boxH + 20) / height * 100}%`} inn={inn} /> : null}
+    </AbsoluteFill>
+  );
+};
+
+const Label: React.FC<{ text: string; top: string; inn: number }> = ({ text, top, inn }) => {
+  const { width, height } = useVideoConfig();
+  const fs = (height > width ? width : height) * 0.05;
+  return (
+    <div style={{ position: "absolute", top, width: "100%", display: "flex", justifyContent: "center" }}>
+      <div style={{ fontFamily: FONT, fontWeight: 800, fontSize: fs, color: "#111", background: "#FFE14D", padding: `${fs * 0.15}px ${fs * 0.4}px`,
+        borderRadius: fs * 0.3, textTransform: "uppercase", opacity: interpolate(inn, [0.3, 1], [0, 1], clamp),
+        translate: `0 ${interpolate(inn, [0, 1], [40, 0])}px` }}>{text}</div>
+    </div>
+  );
+};
+
+const Card: React.FC<{ children: React.ReactNode; inn: number; out: number; color?: string }> = ({ children, inn, out, color }) => {
+  const { width, height } = useVideoConfig();
+  const vertical = height > width;
+  return (
+    <AbsoluteFill style={{ justifyContent: "center", alignItems: "center", backgroundColor: `rgba(0,0,0,${0.45 * Math.min(inn, out)})` }}>
+      <div style={{
+        position: "absolute", top: vertical ? "30%" : "50%", translate: vertical ? "0 -50%" : "0 -50%",
+        width: vertical ? "84%" : "60%", padding: (vertical ? width : height) * 0.05, borderRadius: 48,
+        background: color ?? "linear-gradient(135deg, #1b1b2f 0%, #2a1f4e 100%)", boxShadow: "0 40px 100px rgba(0,0,0,0.6)",
+        border: "3px solid rgba(255,255,255,0.15)", display: "flex", flexDirection: "column", alignItems: "center", gap: 24,
+        scale: String(interpolate(inn, [0, 1], [0.5, 1]) * interpolate(out, [0, 1], [0.8, 1])), opacity: out,
+        rotate: `${interpolate(inn, [0, 1], [8, 0])}deg`,
+      }}>{children}</div>
+    </AbsoluteFill>
+  );
+};
+
+const TextInsert: React.FC<{ ins: Insert; durF: number }> = ({ ins, durF }) => {
+  const { inn, out } = useInOut(durF);
+  const { width, height } = useVideoConfig();
+  const fs = (height > width ? width : height) * 0.085;
+  return (
+    <Card inn={inn} out={out} color={ins.color}>
+      <div style={{ fontFamily: FONT, fontWeight: 900, fontSize: fs, color: "#fff", textAlign: "center", lineHeight: 1.08, textTransform: "uppercase" }}>{ins.text}</div>
+      {ins.sub ? <div style={{ fontFamily: FONT, fontWeight: 600, fontSize: fs * 0.42, color: "#FFE14D", textAlign: "center" }}>{ins.sub}</div> : null}
+    </Card>
+  );
+};
+
+const NumberInsert: React.FC<{ ins: Insert; durF: number }> = ({ ins, durF }) => {
+  const { frame, fps, inn, out } = useInOut(durF);
+  const { width, height } = useVideoConfig();
+  const fs = (height > width ? width : height) * 0.16;
+  const raw = String(ins.value ?? "0");
+  const target = parseFloat(raw.replace(/\s/g, "").replace(",", "."));
+  const decimals = (raw.split(/[.,]/)[1] || "").length;
+  const v = interpolate(frame, [4, fps * 1.0], [0, target], { ...clamp, easing: Easing.out(Easing.cubic) });
+  const shown = isNaN(target) ? raw : v.toLocaleString("ru-RU", { minimumFractionDigits: decimals, maximumFractionDigits: decimals });
+  return (
+    <Card inn={inn} out={out} color={ins.color}>
+      <div style={{ fontFamily: FONT, fontWeight: 900, fontSize: fs, color: "#FFE14D", lineHeight: 1, whiteSpace: "nowrap" }}>
+        {ins.prefix ?? ""}{shown}{ins.suffix ?? ""}
+      </div>
+      {ins.label ? <div style={{ fontFamily: FONT, fontWeight: 800, fontSize: fs * 0.3, color: "#fff", textAlign: "center", textTransform: "uppercase" }}>{ins.label}</div> : null}
+    </Card>
+  );
+};
+
+const ListInsert: React.FC<{ ins: Insert; durF: number }> = ({ ins, durF }) => {
+  const { frame, fps, inn, out } = useInOut(durF);
+  const { width, height } = useVideoConfig();
+  const fs = (height > width ? width : height) * 0.058;
+  return (
+    <Card inn={inn} out={out} color={ins.color}>
+      {ins.title ? <div style={{ fontFamily: FONT, fontWeight: 900, fontSize: fs * 1.2, color: "#FFE14D", textTransform: "uppercase", textAlign: "center" }}>{ins.title}</div> : null}
+      <div style={{ display: "flex", flexDirection: "column", gap: fs * 0.45, alignSelf: "stretch" }}>
+        {(ins.items ?? []).map((it, i) => {
+          const s = spring({ frame: frame - Math.round(i * 0.45 * fps), fps, config: { damping: 14, stiffness: 200 } });
+          return (
+            <div key={i} style={{ display: "flex", alignItems: "center", gap: fs * 0.4, opacity: s, translate: `${interpolate(s, [0, 1], [-80, 0])}px 0` }}>
+              <div style={{ minWidth: fs * 1.3, height: fs * 1.3, borderRadius: fs, background: "#FF2E63", color: "#fff", fontFamily: FONT,
+                fontWeight: 900, fontSize: fs * 0.75, display: "flex", alignItems: "center", justifyContent: "center" }}>{i + 1}</div>
+              <div style={{ fontFamily: FONT, fontWeight: 800, fontSize: fs, color: "#fff", lineHeight: 1.15 }}>{it}</div>
+            </div>
+          );
+        })}
+      </div>
+    </Card>
+  );
+};
+
+const EmojiInsert: React.FC<{ ins: Insert; durF: number }> = ({ ins, durF }) => {
+  const { frame, fps, out } = useInOut(durF);
+  const { width, height } = useVideoConfig();
+  const s = spring({ frame, fps, config: { damping: 6, stiffness: 180, mass: 0.6 } });
+  const fs = (height > width ? width : height) * 0.22;
+  return (
+    <AbsoluteFill style={{ alignItems: "center" }}>
+      <div style={{ position: "absolute", top: height > width ? "14%" : "8%", fontSize: fs, fontFamily: "'Noto Color Emoji'",
+        scale: String(s * interpolate(out, [0, 1], [0.3, 1])), opacity: out,
+        rotate: `${Math.sin(frame / 5) * 8}deg`, filter: "drop-shadow(0 20px 30px rgba(0,0,0,.4))" }}>{ins.emoji}</div>
+    </AbsoluteFill>
+  );
+};
+
+const InsertView: React.FC<{ ins: Insert; p: MontageProps; durF: number }> = ({ ins, p, durF }) => {
+  switch (ins.type) {
+    case "image": return <ImageInsert ins={ins} p={p} durF={durF} />;
+    case "text": return <TextInsert ins={ins} durF={durF} />;
+    case "number": return <NumberInsert ins={ins} durF={durF} />;
+    case "list": return <ListInsert ins={ins} durF={durF} />;
+    case "emoji": return <EmojiInsert ins={ins} durF={durF} />;
+    default: return null;
+  }
+};
+
+// ------------------------------------------------------------------ main
+export const Montage: React.FC<MontageProps> = (p) => {
+  useFonts();
+  const frame = useCurrentFrame();
+  const { fps, durationInFrames } = useVideoConfig();
+  const scale = useCamera(p);
+  const t = frame / fps;
+  // размытие фона под карточками
+  let blur = 0;
+  for (const ins of p.inserts) {
+    if (!["text", "number", "list"].includes(ins.type)) continue;
+    blur = Math.max(blur, interpolate(t, [ins.start, ins.start + 0.2, ins.start + ins.duration - 0.2, ins.start + ins.duration], [0, 14, 14, 0], clamp));
+  }
+  return (
+    <AbsoluteFill style={{ backgroundColor: "#000" }}>
+      <AbsoluteFill style={{ scale: String(scale), transformOrigin: `${p.focusX * 100}% ${p.focusY * 100}%`, filter: blur ? `blur(${blur}px)` : undefined }}>
+        {p.video ? (() => {
+          // заполнение кадра (cover) с кадрированием по точке фокуса
+          const k = Math.max(p.width / p.srcW, p.height / p.srcH);
+          const w = p.srcW * k, h = p.srcH * k;
+          const left = (p.width - w) * p.focusX, top = (p.height - h) * Math.min(1, Math.max(0, p.focusY));
+          return <Video src={staticFile(p.video)} muted style={{ position: "absolute", left, top, width: w, height: h }} />;
+        })() : null}
+      </AbsoluteFill>
+      {p.inserts.map((ins, i) => (
+        <Sequence key={i} from={Math.round(ins.start * fps)} durationInFrames={Math.max(1, Math.round(ins.duration * fps))} layout="none">
+          <InsertView ins={ins} p={p} durF={Math.round(ins.duration * fps)} />
+        </Sequence>
+      ))}
+      <Title p={p} />
+      <Captions p={p} />
+      {p.progressBar ? (
+        <div style={{ position: "absolute", left: 0, bottom: 0, height: 8, width: `${(frame / durationInFrames) * 100}%`, background: p.captions.highlightBg }} />
+      ) : null}
+    </AbsoluteFill>
+  );
+};

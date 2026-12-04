@@ -1,0 +1,25 @@
+import React from "react";
+import { Composition } from "remotion";
+import { Montage, MontageProps } from "./Montage";
+
+const demo: MontageProps = {
+  video: "", fps: 30, width: 1080, height: 1920, durationInFrames: 150, srcW: 1920, srcH: 1080,
+  title: { text: "Заголовок ролика", duration: 3 },
+  captions: { pages: [], position: 0.7, uppercase: true, color: "#fff", activeColor: "#FFE14D", highlightBg: "#FF2E63", enabled: true },
+  cuts: [], zooms: [], drift: true, focusY: 0.38, focusX: 0.5, inserts: [], progressBar: true, jobDir: "",
+};
+
+export const Root: React.FC = () => (
+  <Composition
+    id="Montage"
+    component={Montage}
+    defaultProps={demo}
+    width={1080}
+    height={1920}
+    fps={30}
+    durationInFrames={150}
+    calculateMetadata={({ props }) => ({
+      width: props.width, height: props.height, fps: props.fps, durationInFrames: Math.max(1, props.durationInFrames),
+    })}
+  />
+);
