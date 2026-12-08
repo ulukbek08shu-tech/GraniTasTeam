@@ -14,7 +14,7 @@ export type PromoProps = {
   intro: { src: string; script: string; big: string; brand: string };
   card: { big: string; script: string; sub: string };
   clips: PromoClip[]; clipBeats: number;
-  end: { brand: string; brandSmall: string; script: string; offer: string; note: string; address: string; phone: string; cta: string };
+  end: { brand: string; brandSmall: string; script: string; offer: string; note: string; address: string; phones: string[]; cta: string };
   sticker: string;
 };
 
@@ -271,13 +271,17 @@ const End: React.FC<{ p: PromoProps }> = ({ p }) => {
           <div style={{ fontFamily: SMALL, fontWeight: 700, fontSize: 40, marginTop: 8, whiteSpace: "nowrap" }}>{p.end.offer.split("|")[1] ?? ""}</div>
         </div>
         <div style={{ position: "absolute", top: 1170, fontFamily: SCRIPT, fontSize: 84, color: "#fff", textShadow: `0 0 20px ${p.gold}`, ...up(d) }}>{p.end.note}</div>
-        <div style={{ position: "absolute", top: 1300, display: "flex", alignItems: "center", gap: 22, padding: "26px 50px", borderRadius: 999,
-          background: "#25D366", color: "#fff", fontFamily: SMALL, fontWeight: 700, fontSize: 46, boxShadow: "0 16px 40px rgba(0,0,0,0.35)",
-          scale: String(interpolate(e, [0, 1], [0.5, 1]) * (1 + 0.03 * Math.sin(frame / 5))), opacity: interpolate(e, [0, 0.3], [0, 1], clamp) }}>
-          <span>{p.end.cta}</span>
-        </div>
-        <div style={{ position: "absolute", top: 1440, fontFamily: HEAD, fontWeight: 900, fontSize: 84, color: "#fff", transform: "scaleY(1.15)", ...up(e) }}>{p.end.phone}</div>
-        <div style={{ position: "absolute", top: 1560, fontFamily: SMALL, fontWeight: 700, fontSize: 36, color: "#ffffffdd", width, textAlign: "center", ...up(d) }}>{p.end.address}</div>
+        {p.end.phones.map((ph, i) => (
+          <div key={i} style={{ position: "absolute", top: 1275 + i * 96, fontFamily: HEAD, fontWeight: 900, fontSize: 82, color: "#fff", transform: "scaleY(1.12)",
+            textShadow: "0 6px 20px rgba(60,0,0,0.5)", ...up(sp(28 + i * 5)) }}>{ph}</div>
+        ))}
+        <div style={{ position: "absolute", top: 1480, fontFamily: SMALL, fontWeight: 700, fontSize: 34, color: "#ffffffdd", width, textAlign: "center", ...up(d) }}>{p.end.address}</div>
+        <div style={{ position: "absolute", top: 1565, padding: "24px 46px", borderRadius: 999, background: "#fff", color: p.red,
+          fontFamily: SMALL, fontWeight: 700, fontSize: 44, boxShadow: "0 16px 40px rgba(0,0,0,0.35)", whiteSpace: "nowrap",
+          scale: String(interpolate(e, [0, 1], [0.5, 1]) * (1 + 0.035 * Math.sin(frame / 4.5))), opacity: interpolate(e, [0, 0.3], [0, 1], clamp) }}>{p.end.cta}</div>
+        <div style={{ position: "absolute", top: 1700 + Math.abs(Math.sin(frame / 6)) * 34, opacity: interpolate(e, [0, 0.5], [0, 1], clamp),
+          width: 0, height: 0, borderLeft: "44px solid transparent", borderRight: "44px solid transparent", borderTop: "56px solid #fff",
+          filter: "drop-shadow(0 8px 16px rgba(0,0,0,0.4))" }} />
       </AbsoluteFill>
       <Snow seed="es" n={110} />
       <Sparkles seed="esp" n={26} area={[0.05, 0.1, 0.9, 0.5]} />

@@ -38,6 +38,7 @@
 - `montage.py`: весь пайплайн (whisper large-v3-turbo int8, ffmpeg-нарезка, сборка props, сведение звука с дакингом музыки и loudnorm −14 LUFS)
 - `remotion/src/Montage.tsx`: субтитры, заголовок, зумы (смена крупности на стыках + панчи на выделениях), вставки, прогресс-бар
 - `pipeline/sfx.py`: синтезирует звуки в `assets/sfx`
+- `pipeline/photo2video.py`: фото → вертикальное видео с 3D-параллаксом (модель models/vision/depth_anything_v2_s.onnx с HF onnx-community/depth-anything-v2-small)
 - Сеть: HuggingFace (модель), api.openverse.org, commons/upload.wikimedia.org, live.staticflickr.com, incompetech.com
 - Также: tiktok (yt-dlp) и Google Drive (для приёма исходников) — хосты добавляются в сетевые настройки окружения по необходимости.
 - Анализ голоса/подачи: `python3 pipeline/voice_analysis.py NAME` (после transcribe).
@@ -70,4 +71,6 @@
   Конфиг: promos/*.json (клипы готовятся ffmpeg: вырезка + vidstab + 1080x1920 в remotion/public/jobs/<dir>/).
   Рендер: `npx remotion render src/index.ts Promo out.mp4 --props=...json --muted`, звук: `python3 pipeline/promo_mix.py video music START out`.
   Сделан: новогодняя акция −15% на готовые изделия (Jingle Bells, Kevin MacLeod CC BY, старт 32.554 с; клипы 1891, 9872, 0090, 1893, 9876, 8081, 9875).
+  v2: +3 раковины из керамогранита (фото → видео: `pipeline/photo2video.py` — Depth Anything V2 параллакс + наезд/панорама + улучшение),
+  второй номер +7 747 528 88 88, CTA «Нажми «Узнать подробнее»» со стрелкой вниз (кнопка таргета Instagram ведёт в Direct). 19.5 с.
   Не использовать логотипы/шрифты/джинглы чужих брендов (Coca-Cola) — только «настроение»: красный+белый, снег, тёплый свет.
