@@ -1,6 +1,7 @@
 import React from "react";
 import { Composition } from "remotion";
 import { Montage, MontageProps } from "./Montage";
+import { Promo, PromoProps } from "./Promo";
 
 const demo: MontageProps = {
   video: "", fps: 30, width: 1080, height: 1920, durationInFrames: 150, srcW: 1920, srcH: 1080,
@@ -10,6 +11,17 @@ const demo: MontageProps = {
 };
 
 export const Root: React.FC = () => (
+  <>
+  <Composition
+    id="Promo"
+    component={Promo}
+    defaultProps={{} as PromoProps}
+    width={1080}
+    height={1920}
+    fps={30}
+    durationInFrames={540}
+    calculateMetadata={({ props }) => ({ fps: props.fps ?? 30, durationInFrames: props.durationInFrames ?? 540 })}
+  />
   <Composition
     id="Montage"
     component={Montage}
@@ -22,4 +34,5 @@ export const Root: React.FC = () => (
       width: props.width, height: props.height, fps: props.fps, durationInFrames: Math.max(1, props.durationInFrames),
     })}
   />
+  </>
 );

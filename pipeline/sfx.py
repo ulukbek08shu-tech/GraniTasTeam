@@ -117,10 +117,32 @@ def cash(dur=0.8):
     return norm(out + np.pad(click(0.05), (0, len(out) - int(0.05 * SR))) * 0.5, 0.7)
 
 
+def sleigh(dur=1.6, rate=9):
+    n = int(dur * SR); x = np.zeros(n); t = np.arange(int(0.12 * SR)) / SR
+    for i in range(int(dur * rate)):
+        s = int((i / rate + np.random.uniform(0, 0.03)) * SR)
+        f0 = np.random.uniform(2400, 3600)
+        b = sum(np.sin(2 * np.pi * f0 * m * t + np.random.rand() * 6) / (k + 1) for k, m in enumerate((1, 2.41, 3.9, 5.2)))
+        b = b * np.exp(-t * 28) * (0.6 + 0.4 * np.random.rand())
+        x[s:s + len(b)] += b[: max(0, n - s)]
+    e = np.minimum(1, np.linspace(0, 4, n)) * np.minimum(1, np.linspace(3, 0, n))
+    return norm(x * e, 0.6)
+
+
+def sparkle(dur=1.4):
+    n = int(dur * SR); x = np.zeros(n)
+    for _ in range(26):
+        s = int(np.random.uniform(0, dur * 0.8) * SR); L = int(0.25 * SR); t = np.arange(L) / SR
+        f = np.random.choice([2093, 2349, 2637, 3136, 3520, 4186])
+        tone = np.sin(2 * np.pi * f * t) * np.exp(-t * 14)
+        x[s:s + L] += tone[: max(0, n - s)] * np.random.uniform(0.3, 1)
+    return norm(x * np.linspace(1, 0.3, n), 0.5)
+
+
 LIB = {
     "pop": lambda: pop(900), "pop_low": lambda: pop(500, 0.12), "pop_high": lambda: pop(1500, 0.07),
     "click": click, "whoosh": lambda: whoosh(0.45, True), "whoosh_down": lambda: whoosh(0.5, False),
-    "swipe": swipe, "boom": boom, "riser": riser, "ding": ding, "typing": typing, "glitch": glitch, "cash": cash,
+    "swipe": swipe, "boom": boom, "riser": riser, "ding": ding, "typing": typing, "glitch": glitch, "cash": cash, "sleigh": sleigh, "sparkle": sparkle,
 }
 
 if __name__ == "__main__":

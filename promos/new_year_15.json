@@ -1,0 +1,64 @@
+{
+ "dir": "jobs/promo_ny",
+ "fps": 30,
+ "durationInFrames": 540,
+ "beat": 0.5108,
+ "red": "#D9131C",
+ "redDark": "#7A0710",
+ "gold": "#FFC65A",
+ "intro": {
+  "src": "intro.mp4",
+  "script": "Новогодняя",
+  "big": "АКЦИЯ",
+  "brand": "GRANITAS TEAM"
+ },
+ "card": {
+  "big": "−15%",
+  "script": "к Новому году",
+  "sub": "на готовые изделия"
+ },
+ "clipBeats": 3,
+ "sticker": "−15%",
+ "clips": [
+  {
+   "src": "p1.mp4",
+   "label": "СТОЛЕШНИЦЫ",
+   "sub": "из мрамора"
+  },
+  {
+   "src": "p2.mp4",
+   "label": "БАЛЮСТРАДЫ",
+   "sub": "из гранита"
+  },
+  {
+   "src": "p3.mp4",
+   "label": "ИЗДЕЛИЯ",
+   "sub": "любой формы"
+  },
+  {
+   "src": "p4.mp4",
+   "label": "КАМЕНЬ",
+   "sub": "для интерьера"
+  },
+  {
+   "src": "p5.mp4",
+   "label": "СТУПЕНИ",
+   "sub": "и лестницы"
+  },
+  {
+   "src": "p6.mp4",
+   "label": "СТОЛЕШНИЦЫ",
+   "sub": "из гранита"
+  }
+ ],
+ "end": {
+  "brand": "GRANITAS",
+  "brandSmall": "TEAM",
+  "script": "С Новым годом!",
+  "offer": "−15%|НА ГОТОВЫЕ ИЗДЕЛИЯ",
+  "note": "успейте до Нового года",
+  "address": "Тараз, ул. Тауке хана, 33Б",
+  "phone": "+7 705 901 98 11",
+  "cta": "Написать в WhatsApp"
+ }
+}
