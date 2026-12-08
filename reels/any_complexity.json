@@ -1,0 +1,162 @@
+{
+ "name": "reel_any_complexity",
+ "music": {
+  "file": "motivator.mp3",
+  "start": 8.15,
+  "title": "Motivator",
+  "credit": "\"Motivator\" Kevin MacLeod (incompetech.com), CC BY 4.0"
+ },
+ "beat": 0.03333333333333333,
+ "color": "#D9131C",
+ "musicVol": 0.28,
+ "voiceVol": 1.0,
+ "grade": "saturate(0.95) contrast(1.05) sepia(0.08) brightness(1.03)",
+ "title": {
+  "pre": "из камня",
+  "preRight": "такое",
+  "text": "НЕ СДЕЛАТЬ?",
+  "serif": "нам часто так говорят"
+ },
+ "shots": [
+  {
+   "in": 0.3,
+   "beats": 118,
+   "nat": 0.15,
+   "id": "1744"
+  },
+  {
+   "in": 0.4,
+   "beats": 97,
+   "nat": 0.15,
+   "id": "1739",
+   "head": "УЗОРЫ",
+   "small": [
+    "станок с ЧПУ"
+   ],
+   "punch": false
+  },
+  {
+   "in": 1.3,
+   "beats": 69,
+   "nat": 0.15,
+   "id": "1872",
+   "head": "МОНОЛИТ",
+   "small": [
+    "с изгибом"
+   ],
+   "punch": true
+  },
+  {
+   "in": 2.0,
+   "beats": 57,
+   "nat": 0.15,
+   "id": "1891"
+  },
+  {
+   "in": 1.0,
+   "beats": 103,
+   "nat": 0.15,
+   "id": "0090",
+   "head": "БАЛЮСТРАДА",
+   "small": [
+    "из гранита"
+   ],
+   "punch": false
+  },
+  {
+   "in": 0.5,
+   "beats": 48,
+   "nat": 0.15,
+   "id": "8064",
+   "head": "ЛЕСТНИЦЫ",
+   "small": [
+    "от разметки до ступени"
+   ],
+   "punch": false
+  },
+  {
+   "in": 0.6,
+   "beats": 58,
+   "nat": 0.15,
+   "id": "8081"
+  },
+  {
+   "in": 0.0,
+   "beats": 50,
+   "nat": 0.15,
+   "file": "remotion/public/jobs/promo_ny/s2.mp4",
+   "head": "РАКОВИНЫ",
+   "small": [
+    "по вашим размерам"
+   ],
+   "punch": false
+  },
+  {
+   "in": 0.0,
+   "beats": 51,
+   "nat": 0.15,
+   "file": "remotion/public/jobs/promo_ny/s3.mp4"
+  },
+  {
+   "in": 0.4,
+   "beats": 52,
+   "nat": 0.15,
+   "id": "8079",
+   "head": "ЛЮБАЯ СЛОЖНОСТЬ",
+   "small": [
+    "свой цех в Таразе"
+   ],
+   "punch": true
+  },
+  {
+   "in": 0.5,
+   "beats": 51,
+   "nat": 0.15,
+   "id": "8392"
+  }
+ ],
+ "voice": [
+  {
+   "file": "assets/vo/any_complexity/dmitri_0.wav",
+   "start": 0.35
+  },
+  {
+   "file": "assets/vo/any_complexity/dmitri_1.wav",
+   "start": 3.933
+  },
+  {
+   "file": "assets/vo/any_complexity/dmitri_2.wav",
+   "start": 7.167
+  },
+  {
+   "file": "assets/vo/any_complexity/dmitri_3.wav",
+   "start": 11.367
+  },
+  {
+   "file": "assets/vo/any_complexity/dmitri_4.wav",
+   "start": 14.8
+  },
+  {
+   "file": "assets/vo/any_complexity/dmitri_5.wav",
+   "start": 18.333
+  },
+  {
+   "file": "assets/vo/any_complexity/dmitri_6.wav",
+   "start": 21.7
+  },
+  {
+   "file": "assets/vo/any_complexity/dmitri_7.wav",
+   "start": 25.283
+  }
+ ],
+ "end": {
+  "id": "1893",
+  "in": 1.0,
+  "beats": 136,
+  "line1": "пришлите фото или эскиз",
+  "big": "В DIRECT",
+  "line2": "посчитаем бесплатно",
+  "cta": "Пиши «ХОЧУ» в Direct",
+  "handle": "@granitasteam.kz · Тараз"
+ }
+}

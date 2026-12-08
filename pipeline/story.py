@@ -16,14 +16,19 @@ def prep(src, inp, dur, out, tmp):
 
 
 def main():
-    ap = argparse.ArgumentParser(); ap.add_argument("cfg"); ap.add_argument("--music"); ap.add_argument("--preview", action="store_true"); a = ap.parse_args()
+    ap = argparse.ArgumentParser(); ap.add_argument("cfg"); ap.add_argument("--music"); ap.add_argument("--preview", action="store_true"); ap.add_argument("--mix-only", action="store_true"); a = ap.parse_args()
     c = json.load(open(a.cfg, encoding="utf-8")); name = c["name"]; B = c["beat"]; fps = 30
     pub = os.path.join(ROOT, "remotion/public/jobs", name); os.makedirs(pub, exist_ok=True)
     wd = os.path.join(ROOT, "work", name); os.makedirs(wd, exist_ok=True)
     shots = c["shots"] + [{**c["end"], "nat": 0}]
     jobs = []
-    for i, s in enumerate(shots):
-        src = os.path.join(ROOT, "input/drive", f"IMG_{s['id']}.MOV"); dur = s["beats"] * B + 0.3
+    for i, s in enumerate(shots if not a.mix_only else []):
+        dur = s["beats"] * B + 0.3
+        if s.get("file"):  # готовый клип (например, фото → видео): только обрезка
+            subprocess.run(["ffmpeg", "-v", "error", "-y", "-ss", str(s.get("in", 0)), "-t", str(dur), "-i", os.path.join(ROOT, s["file"]),
+                            "-vf", "scale=1080:1920,fps=30,format=yuv420p", "-c:v", "libx264", "-crf", "16", "-an", os.path.join(pub, f"c{i}.mp4")], check=True)
+            continue
+        src = os.path.join(ROOT, "input/drive", f"IMG_{s['id']}.MOV")
         jobs.append(subprocess.Popen([sys.executable, "-c", f"import sys;sys.path.insert(0,{os.path.dirname(__file__)!r});import story;story.prep({src!r},{s['in']},{dur},{os.path.join(pub, f'c{i}.mp4')!r},{os.path.join(wd, f'c{i}')!r})"]))
         if len(jobs) >= 4: [j.wait() for j in jobs]; jobs = []
     [j.wait() for j in jobs]
@@ -36,23 +41,30 @@ def main():
     vid = os.path.join(wd, "video.mp4")
     cmd = ["npx", "remotion", "render", "src/index.ts", "Story", vid, f"--props={pp}", "--muted", "--browser-executable=/opt/pw-browsers/chromium",
            "--concurrency=4", "--codec=h264", "--crf=17", "--log=error"] + (["--scale=0.5"] if a.preview else [])
-    subprocess.run(cmd, cwd=os.path.join(ROOT, "remotion"), check=True)
+    if not a.mix_only: subprocess.run(cmd, cwd=os.path.join(ROOT, "remotion"), check=True)
     # ---- звук
     dur = total_beats * B; music = a.music or c["music"]["file"]
     t = 0.0; nat = []; ducks = []; drop = None
     for i, s in enumerate(c["shots"]):
         d = s["beats"] * B
-        if s.get("nat", 0) > 0: nat.append((i, t, d, s["nat"]))
+        if s.get("nat", 0) > 0 and not s.get("file"): nat.append((i, t, d, s["nat"]))
         if s.get("duck"): ducks.append((t, t + d))
         if s.get("drop"): drop = t
         t += d
-    vol = "0.8" if not ducks else "if(" + "+".join(f"between(t,{a0:.3f},{b0:.3f})" for a0, b0 in ducks) + ",0.3,0.8)"
+    base = c.get("musicVol", 0.8)
+    vol = str(base) if not ducks else "if(" + "+".join(f"between(t,{a0:.3f},{b0:.3f})" for a0, b0 in ducks) + f",0.3,{base})"
     ins = ["-i", vid, "-ss", str(c["music"]["start"]), "-t", f"{dur:.3f}", "-i", music]
     fl = [f"[1:a]aformat=sample_rates=48000:channel_layouts=stereo,volume='{vol}':eval=frame,afade=t=out:st={dur - 1.3:.3f}:d=1.3[m]"]; mix = ["[m]"]; n = 2
     for i, t0, d, v in nat:
         ins += ["-i", os.path.join(pub, f"c{i}.mp4")]
         fl.append(f"[{n}:a]atrim=0:{d:.3f},asetpts=PTS-STARTPTS,aformat=sample_rates=48000:channel_layouts=stereo,afade=t=in:d=0.03,"
                   f"afade=t=out:st={d - 0.05:.3f}:d=0.05,volume={v},adelay={int(t0 * 1000)}|{int(t0 * 1000)}[n{i}]"); mix.append(f"[n{i}]"); n += 1
+    # голос за кадром: обработка (срез низа, присутствие, компрессия) и раскладка по времени
+    for k, v in enumerate(c.get("voice", [])):
+        ins += ["-i", os.path.join(ROOT, v["file"])]; ms = int(v["start"] * 1000)
+        fl.append(f"[{n}:a]aformat=sample_rates=48000:channel_layouts=stereo,highpass=f=90,equalizer=f=3200:t=q:w=1.2:g=3,"
+                  f"equalizer=f=220:t=q:w=1:g=1.5,acompressor=threshold=-18dB:ratio=3:attack=5:release=80:makeup=3,volume={c.get('voiceVol', 1.0)},adelay={ms}|{ms}[v{k}]")
+        mix.append(f"[v{k}]"); n += 1
     sfx = [("whoosh", 0.0, 0.4)]
     if drop is not None: sfx += [("riser", drop - 1.5, 0.35), ("boom", drop, 0.8)]
     t = 0.0

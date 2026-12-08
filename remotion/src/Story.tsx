@@ -84,7 +84,7 @@ const Title: React.FC<{ p: StoryProps }> = ({ p }) => {
   return (
     <AbsoluteFill style={{ alignItems: "center" }}>
       <div style={{ position: "absolute", top: height * 0.12, width: W, display: "flex", flexDirection: "column" }}>
-        <div style={{ display: "flex", justifyContent: "space-between", padding: `0 ${W * 0.05}px`, marginBottom: -hs * 0.04 }}>
+        <div style={{ display: "flex", justifyContent: "space-between", padding: `0 ${W * 0.05}px`, marginBottom: hs * 0.34 }}>
           <span style={{ ...small, opacity: sp(3) }}>{p.title.pre}</span><span style={{ ...small, opacity: sp(7) }}>{p.title.preRight}</span>
         </div>
         <div style={{ fontFamily: HEAD, fontWeight: 900, fontSize: hs, lineHeight: 0.86, color: p.color, textAlign: "center", whiteSpace: "nowrap",
