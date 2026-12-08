@@ -34,7 +34,7 @@ def main():
     [j.wait() for j in jobs]
     total_beats = sum(s["beats"] for s in shots)
     props = {"dir": f"jobs/{name}", "fps": fps, "durationInFrames": round(total_beats * B * fps), "beat": B, "color": c["color"], "grade": c["grade"],
-             "title": c["title"], "shots": [{"src": f"c{i}.mp4", "beats": s["beats"], "head": s.get("head"), "small": s.get("small"), "punch": s.get("punch", False),
+             "title": c["title"], "loop": c.get("loop", False), "shots": [{"src": f"c{i}.mp4", "beats": s["beats"], "head": s.get("head"), "small": s.get("small"), "punch": s.get("punch", False),
              "flash": s.get("flash", False)} for i, s in enumerate(c["shots"])],
              "end": {**{k: c["end"][k] for k in ("line1", "big", "line2", "cta", "handle")}, "bg": f"c{len(c['shots'])}.mp4", "beats": c["end"]["beats"]}}
     pp = os.path.join(wd, "props.json"); json.dump(props, open(pp, "w"), ensure_ascii=False)

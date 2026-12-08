@@ -10,7 +10,7 @@ export type StoryProps = {
   title: { pre: string; preRight: string; text: string; swap?: number; serif: string };
   shots: StoryShot[];
   end: { bg: string; line1: string; big: string; line2: string; cta: string; handle: string; beats: number };
-  grade: string;
+  grade: string; loop?: boolean;
 };
 const clamp = { extrapolateLeft: "clamp", extrapolateRight: "clamp" } as const;
 const HEAD = "'Fira Sans Extra Condensed'", SMALL = "'Unbounded'", SERIF = "'Cormorant Garamond'", SCRIPT = "'Playfair Display'";
@@ -123,7 +123,7 @@ const End: React.FC<{ p: StoryProps; durF: number }> = ({ p, durF }) => {
           ...up(sp(14)), scale: String(1 + 0.03 * Math.sin(f / 4.5)) }}>{p.end.cta}</div>
         <div style={{ position: "absolute", top: height * 0.67, fontFamily: SMALL, fontWeight: 700, fontSize: width * 0.04, color: "#ffffffcc", ...up(sp(20)) }}>{p.end.handle}</div>
       </AbsoluteFill>
-      <AbsoluteFill style={{ background: "#000", opacity: interpolate(f, [durF - 8, durF], [0, 1], clamp) }} />
+      {p.loop ? null : <AbsoluteFill style={{ background: "#000", opacity: interpolate(f, [durF - 8, durF], [0, 1], clamp) }} />}
     </AbsoluteFill>
   );
 };

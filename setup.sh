@@ -2,7 +2,7 @@
 # Установка зависимостей конвейера монтажа (идемпотентно)
 set -e
 cd "$(dirname "$0")"
-pip install -q faster-whisper numpy soundfile pillow opencv-python-headless onnxruntime
+pip install -q faster-whisper numpy soundfile pillow opencv-python-headless onnxruntime pyworld piper-tts librosa
 (cd remotion && npm install --silent)
 mkdir -p input output work assets/sfx remotion/public/jobs remotion/public/fonts
 [ -f assets/sfx/pop.wav ] || python3 pipeline/sfx.py

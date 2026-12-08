@@ -1,0 +1,176 @@
+{
+ "name": "reel_any_complexity_v2",
+ "music": {
+  "file": "gocart.mp3",
+  "start": 51.916,
+  "credit": "\"Go Cart - Drop Mix\" Kevin MacLeod (incompetech.com), CC BY 4.0"
+ },
+ "beat": 0.03333333333333333,
+ "color": "#D9131C",
+ "musicVol": 0.3,
+ "voiceVol": 1.0,
+ "grade": "saturate(0.95) contrast(1.06) sepia(0.08) brightness(1.03)",
+ "title": {
+  "pre": "нам сказали",
+  "preRight": "это",
+  "text": "НЕВОЗМОЖНО?",
+  "serif": "смотрите до конца"
+ },
+ "shots": [
+  {
+   "in": 0,
+   "beats": 76,
+   "nat": 0,
+   "file": "/tmp/claude-0/s/991909522084/scratchpad/teaser/teaser.mp4"
+  },
+  {
+   "in": 2.4,
+   "beats": 45,
+   "nat": 0.12,
+   "id": "1894",
+   "flash": true
+  },
+  {
+   "in": 0.5,
+   "beats": 60,
+   "nat": 0.12,
+   "id": "1737",
+   "head": "УЗОРЫ",
+   "small": [
+    "миллиметр за миллиметром"
+   ]
+  },
+  {
+   "in": 0.4,
+   "beats": 73,
+   "nat": 0.12,
+   "id": "1739"
+  },
+  {
+   "in": 0.2,
+   "beats": 103,
+   "nat": 0.12,
+   "id": "1870",
+   "head": "НЕ ПРОХОДИТ",
+   "small": [
+    "монолит с изгибом"
+   ]
+  },
+  {
+   "in": 1.3,
+   "beats": 63,
+   "nat": 0.12,
+   "id": "1872",
+   "head": "НА РЕБРО",
+   "punch": true
+  },
+  {
+   "in": 1.0,
+   "beats": 83,
+   "nat": 0.12,
+   "id": "0090",
+   "head": "ГРАНИТ",
+   "small": [
+    "перила и балясины"
+   ]
+  },
+  {
+   "in": 0.5,
+   "beats": 51,
+   "nat": 0.12,
+   "id": "8064",
+   "head": "ЛЕСТНИЦЫ",
+   "small": [
+    "от разметки до ступени"
+   ]
+  },
+  {
+   "in": 0.6,
+   "beats": 62,
+   "nat": 0.12,
+   "id": "8081"
+  },
+  {
+   "in": 0,
+   "beats": 57,
+   "nat": 0,
+   "file": "remotion/public/jobs/promo_ny/s2.mp4",
+   "head": "ПОД РАЗМЕР",
+   "small": [
+    "раковина со скрытым сливом"
+   ]
+  },
+  {
+   "in": 0,
+   "beats": 57,
+   "nat": 0,
+   "file": "remotion/public/jobs/promo_ny/s3.mp4"
+  },
+  {
+   "in": 1.8,
+   "beats": 114,
+   "nat": 0.12,
+   "id": "1891",
+   "head": "ЧЕМ СЛОЖНЕЕ",
+   "small": [
+    "тем интереснее"
+   ],
+   "punch": true,
+   "flash": true,
+   "drop": true
+  }
+ ],
+ "voice": [
+  {
+   "file": "assets/vo/any_complexity_v2/line_0.wav",
+   "start": 0.05
+  },
+  {
+   "file": "assets/vo/any_complexity_v2/line_1.wav",
+   "start": 2.533
+  },
+  {
+   "file": "assets/vo/any_complexity_v2/line_2.wav",
+   "start": 4.033
+  },
+  {
+   "file": "assets/vo/any_complexity_v2/line_3.wav",
+   "start": 8.467
+  },
+  {
+   "file": "assets/vo/any_complexity_v2/line_4.wav",
+   "start": 11.9
+  },
+  {
+   "file": "assets/vo/any_complexity_v2/line_5.wav",
+   "start": 14.0
+  },
+  {
+   "file": "assets/vo/any_complexity_v2/line_6.wav",
+   "start": 16.767
+  },
+  {
+   "file": "assets/vo/any_complexity_v2/line_7.wav",
+   "start": 20.533
+  },
+  {
+   "file": "assets/vo/any_complexity_v2/line_8.wav",
+   "start": 24.333
+  },
+  {
+   "file": "assets/vo/any_complexity_v2/line_9.wav",
+   "start": 28.233
+  }
+ ],
+ "loop": true,
+ "end": {
+  "id": "1893",
+  "in": 1.0,
+  "beats": 145,
+  "line1": "есть идея, от которой",
+  "big": "ВСЕ ОТКАЗАЛИСЬ?",
+  "line2": "пишите в директ",
+  "cta": "Пиши «ХОЧУ» в Direct",
+  "handle": "@granitasteam.kz · Тараз"
+ }
+}
