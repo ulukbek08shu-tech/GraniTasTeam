@@ -5,3 +5,6 @@ output/
 remotion/node_modules/
 remotion/public/jobs/
 __pycache__/
+/.env
+node_modules/
+output.mp3
