@@ -1,4 +1,5 @@
 """
+(Также используется build_crack_flat.py.)
 Мультфильм «Ты сэкономил на столешнице…»: python3 reels/build_crack_cartoon.py [--music feel.mp3] [--preview]
 Фон — кадры работ в мультяшном стиле (pipeline/toonify.py), герои и схемы — remotion/src/CrackCartoon.tsx, голос — assets/vo/crack_story_plain.
 """
