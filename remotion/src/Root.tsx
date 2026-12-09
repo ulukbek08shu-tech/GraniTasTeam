@@ -3,6 +3,7 @@ import { Composition } from "remotion";
 import { Montage, MontageProps } from "./Montage";
 import { Promo, PromoProps } from "./Promo";
 import { Story, StoryProps } from "./Story";
+import { CrackCartoon, CrackCartoonProps } from "./CrackCartoon";
 
 const demo: MontageProps = {
   video: "", fps: 30, width: 1080, height: 1920, durationInFrames: 150, srcW: 1920, srcH: 1080,
@@ -13,6 +14,16 @@ const demo: MontageProps = {
 
 export const Root: React.FC = () => (
   <>
+  <Composition
+    id="CrackCartoon"
+    component={CrackCartoon}
+    defaultProps={{} as CrackCartoonProps}
+    width={1080}
+    height={1920}
+    fps={30}
+    durationInFrames={900}
+    calculateMetadata={({ props }) => ({ fps: props.fps ?? 30, durationInFrames: props.durationInFrames ?? 900 })}
+  />
   <Composition
     id="Story"
     component={Story}

@@ -91,3 +91,8 @@
   Звуки crack (треск камня), ringback (гудки). expressive_tts: опции строки `ls=1.1;whisper;breath|текст` (шёпот, вдох).
   Сделан reels/crack_story.json «Ты нашёл столешницу в 2 раза дешевле…» (история-предостережение, 3 причины трещин, 44.6 с,
   голос dmitri expressive + шёпот/вдохи, музыка I Can Feel it Coming, CTA «Пиши КУХНЯ в Direct»).
+- **Мультфильм-история:** `python3 reels/build_crack_cartoon.py` — фон: кадры работ в мультяшном стиле (`pipeline/toonify.py`: сглаживание,
+  общая палитра k-means на клип, контуры Canny без мусора), поверх — SVG-герои `remotion/src/Toon.tsx` (Person: мимика happy/joy/shock/sad/think/cool,
+  руки, предметы hammer/phone/tape/magnifier/thumb, кепка, наушники; Bubble, PriceTag, Calendar, Lightning) и сцены `CrackCartoon.tsx`.
+  Герои: клиент (синий), «дешёвый мастер» (оранжевый, очки), мастер GraniTas (красный, кепка «G»). Голос обычный (assets/vo/crack_story_plain).
+  Не использовать CSS drop-shadow на персонажах — в многопоточном рендере персонаж иногда пропадал; тень — овал в SVG.

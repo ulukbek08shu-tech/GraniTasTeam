@@ -97,7 +97,7 @@ const Fx: React.FC<{ fx: StoryFx; durF: number }> = ({ fx, durF }) => {
 };
 
 /** заголовок кадра: огромное слово в цвете ролика + мелкие белые строки с «•» */
-const ShotText: React.FC<{ head?: string; small?: string[]; color: string; textY?: number }> = ({ head, small, color, textY }) => {
+export const ShotText: React.FC<{ head?: string; small?: string[]; color: string; textY?: number }> = ({ head, small, color, textY }) => {
   const f = useCurrentFrame();
   const { fps, width, height } = useVideoConfig();
   const W = width * 0.88;
@@ -125,7 +125,7 @@ const ShotText: React.FC<{ head?: string; small?: string[]; color: string; textY
   );
 };
 
-const Title: React.FC<{ p: StoryProps }> = ({ p }) => {
+export const Title: React.FC<{ p: StoryProps }> = ({ p }) => {
   const f = useCurrentFrame();
   const { fps, width, height } = useVideoConfig();
   const W = width * 0.92, word = p.title.text.toUpperCase();
