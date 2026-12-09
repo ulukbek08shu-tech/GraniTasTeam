@@ -5,7 +5,3 @@ output/
 remotion/node_modules/
 remotion/public/jobs/
 __pycache__/
-# Local secrets written by `elevenlabs onboard`
-/.env
-node_modules/
-output.mp3

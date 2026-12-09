@@ -4,7 +4,8 @@ import { fitText } from "@remotion/layout-utils";
 import { sceneFontFaces } from "./SceneCaptions";
 
 // Reels-история из клипов: постерный текст (утверждённый стиль), склейки в бит, дроп на финале.
-export type StoryShot = { src: string; beats: number; head?: string; small?: string[]; punch?: boolean; flash?: boolean };
+export type StoryFx = { type: "crack" | "circle" | "arrows" | "dark"; pts?: number[][]; x?: number; y?: number; r?: number; delay?: number; text?: string };
+export type StoryShot = { src: string; beats: number; head?: string; small?: string[]; punch?: boolean; flash?: boolean; fx?: StoryFx[]; textY?: number };
 export type StoryProps = {
   dir: string; fps: number; durationInFrames: number; beat: number; color: string;
   title: { pre: string; preRight: string; text: string; swap?: number; serif: string };
@@ -41,8 +42,62 @@ const Clip: React.FC<{ src: string; durF: number; grade: string; punch?: boolean
   );
 };
 
+/** эффекты: трещина по камню, круг-акцент, стрелки давления, затемнение «не берёт трубку» */
+const Fx: React.FC<{ fx: StoryFx; durF: number }> = ({ fx, durF }) => {
+  const f = useCurrentFrame();
+  const { fps, width, height } = useVideoConfig();
+  const d = Math.round((fx.delay ?? 0) * fps);
+  if (fx.type === "crack" && fx.pts) {
+    const pts = fx.pts.map(([x, y]) => [x * width, y * height]);
+    const path = "M " + pts.map((q) => q.join(" ")).join(" L ");
+    let len = 0; for (let i = 1; i < pts.length; i++) len += Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]);
+    const k = interpolate(f, [d, d + 10], [0, 1], { ...clamp, easing: Easing.out(Easing.cubic) });
+    const shake = f >= d && f < d + 6 ? (Math.sin(f * 7) * 6) : 0;
+    // ветки трещины
+    const br = pts.slice(1, -1).map((q, i) => { const a = (i % 2 ? 1 : -1) * 0.9 + 0.3; const L = 70 + (i * 37) % 60; return `M ${q[0]} ${q[1]} L ${q[0] + Math.cos(a) * L} ${q[1] - Math.sin(a) * L}`; }).join(" ");
+    return (
+      <AbsoluteFill style={{ translate: `${shake}px 0` }}>
+        <svg width={width} height={height} style={{ position: "absolute" }}>
+          <path d={path} fill="none" stroke="rgba(255,255,255,0.55)" strokeWidth={13} strokeDasharray={len} strokeDashoffset={len * (1 - k)} strokeLinejoin="miter" transform="translate(2,2)" />
+          <path d={path} fill="none" stroke="#0b0b0b" strokeWidth={9} strokeDasharray={len} strokeDashoffset={len * (1 - k)} strokeLinejoin="miter" />
+          <path d={br} fill="none" stroke="#111" strokeWidth={5} opacity={interpolate(f, [d + 8, d + 14], [0, 1], clamp)} />
+        </svg>
+      </AbsoluteFill>
+    );
+  }
+  if (fx.type === "circle") {
+    const s = spring({ frame: f - d, fps, config: { damping: 9, stiffness: 160 } });
+    const r = (fx.r ?? 0.1) * width;
+    return <div style={{ position: "absolute", left: (fx.x ?? 0.5) * width - r, top: (fx.y ?? 0.5) * height - r, width: r * 2, height: r * 2, borderRadius: "50%",
+      border: "10px solid #FF2A2A", boxShadow: "0 0 30px rgba(255,0,0,0.6)", scale: String(s * (1 + 0.05 * Math.sin(f / 4))), opacity: s }} />;
+  }
+  if (fx.type === "arrows") {
+    return (
+      <AbsoluteFill>
+        {[0.25, 0.5, 0.75].map((x, i) => {
+          const s = spring({ frame: f - d - i * 4, fps, config: { damping: 12 } });
+          const bob = Math.abs(Math.sin((f - i * 5) / 5)) * 30;
+          return <div key={i} style={{ position: "absolute", left: x * width - 45, top: height * (fx.y ?? 0.42) + bob, opacity: s, width: 0, height: 0,
+            borderLeft: "45px solid transparent", borderRight: "45px solid transparent", borderTop: "70px solid #FF2A2A", filter: "drop-shadow(0 6px 12px rgba(0,0,0,.5))" }} />;
+        })}
+      </AbsoluteFill>
+    );
+  }
+  if (fx.type === "dark") {
+    const o = interpolate(f, [0, 4], [0, 0.82], clamp);
+    const ring = 1 + 0.08 * Math.sin(f / 3);
+    return (
+      <AbsoluteFill style={{ background: `rgba(0,0,0,${o})`, alignItems: "center", justifyContent: "center" }}>
+        <div style={{ fontSize: 220, scale: String(ring), rotate: `${Math.sin(f / 2) * 10}deg`, fontFamily: "'Noto Color Emoji'" }}>📞</div>
+        <div style={{ fontFamily: SMALL, fontWeight: 700, fontSize: 44, color: "#ff5a5a", marginTop: 30 }}>{fx.text ?? "абонент не отвечает"}</div>
+      </AbsoluteFill>
+    );
+  }
+  return null;
+};
+
 /** заголовок кадра: огромное слово в цвете ролика + мелкие белые строки с «•» */
-const ShotText: React.FC<{ head?: string; small?: string[]; color: string }> = ({ head, small, color }) => {
+const ShotText: React.FC<{ head?: string; small?: string[]; color: string; textY?: number }> = ({ head, small, color, textY }) => {
   const f = useCurrentFrame();
   const { fps, width, height } = useVideoConfig();
   const W = width * 0.88;
@@ -54,7 +109,7 @@ const ShotText: React.FC<{ head?: string; small?: string[]; color: string }> = (
   const hp = spring({ frame: f - 1, fps, config: { damping: 17, stiffness: 210, mass: 0.7 } });
   return (
     <AbsoluteFill style={{ alignItems: "center" }}>
-      <div style={{ position: "absolute", top: height * 0.13, display: "flex", flexDirection: "column", alignItems: head ? "flex-start" : "center", maxWidth: W }}>
+      <div style={{ position: "absolute", top: height * (textY ?? 0.13), display: "flex", flexDirection: "column", alignItems: head ? "flex-start" : "center", maxWidth: W }}>
         {head ? <div style={{ fontFamily: HEAD, fontWeight: 900, fontSize: hs, lineHeight: 0.86, color, whiteSpace: "nowrap", transform: "scaleY(1.32)",
           transformOrigin: "center bottom", opacity: interpolate(hp, [0, 0.35], [0, 1], clamp), scale: String(interpolate(hp, [0, 1], [1.12, 1])),
           textShadow: "0 8px 30px rgba(0,0,0,0.25)" }}>{head}</div> : null}
@@ -142,7 +197,8 @@ export const Story: React.FC<StoryProps> = (p) => {
       {seq.map(({ s, from, to }, i) => (
         <Sequence key={i} from={from} durationInFrames={to - from}>
           <Clip src={`${p.dir}/${s.src}`} durF={to - from} grade={p.grade} punch={s.punch} />
-          {i === 0 ? <Title p={p} /> : <ShotText head={s.head} small={s.small} color={p.color} />}
+          {(s.fx ?? []).map((fx, k) => <Fx key={k} fx={fx} durF={to - from} />)}
+          {i === 0 ? <Title p={p} /> : <ShotText head={s.head} small={s.small} color={p.color} textY={s.textY} />}
         </Sequence>
       ))}
       <Sequence from={endFrom} durationInFrames={durationInFrames - endFrom}><End p={p} durF={durationInFrames - endFrom} /></Sequence>

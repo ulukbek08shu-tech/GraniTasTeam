@@ -60,8 +60,14 @@ def main():
     model = os.path.join(ROOT, f"models/piper/ru_RU-{a.voice}-medium.onnx")
     report = []
     for i, raw in enumerate([l.strip() for l in open(a.lines, encoding="utf-8") if l.strip()]):
-        ls = 0.98
-        if "|" in raw: ls, raw = float(raw.split("|")[0]), raw.split("|", 1)[1]
+        ls = 0.98; opts = set()
+        if "|" in raw:
+            head, raw = raw.split("|", 1)
+            for o in head.split(";"):
+                o = o.strip()
+                if o.startswith("ls="): ls = float(o[3:])
+                elif o.replace(".", "").isdigit(): ls = float(o)
+                elif o: opts.add(o)
         emph = [norm(w) for w in re.findall(r"\*([^*]+)\*", raw)]
         text = raw.replace("*", "")
         base = os.path.join(a.out, f"raw_{i}.wav")
@@ -74,7 +80,18 @@ def main():
             for w, s, t_ in W:
                 if norm(w) == e or (len(e) > 3 and norm(w).startswith(e[:4])): ranges.append((s - 0.03, t_ + 0.03)); break
         y = expressive(x, sr, ranges, a.range, a.shift, a.warp)
-        y = y / (np.abs(y).max() + 1e-9) * 0.9
+        if "whisper" in opts:  # шёпот: убираем тон (чистый шум по огибающей) + немного обычного голоса для разборчивости
+            xx = x.astype(np.float64); f0, t = pw.harvest(xx, sr, frame_period=5.0)
+            sp = pw.cheaptrick(xx, f0, t, sr); ap = np.ones_like(sp)
+            w = pw.synthesize(np.zeros_like(f0), sp * 0.9, ap, sr, frame_period=5.0).astype(np.float32)
+            n = min(len(w), len(y)); y = 0.8 * w[:n] / (np.abs(w).max() + 1e-9) + 0.25 * y[:n] / (np.abs(y).max() + 1e-9)
+        y = y / (np.abs(y).max() + 1e-9) * (0.6 if "whisper" in opts else 0.9)
+        if "breath" in opts:  # короткий вдох перед фразой
+            nb = int(0.32 * sr); nz = np.random.default_rng(i).standard_normal(nb).astype(np.float32)
+            from scipy.signal import butter, lfilter
+            b_, a_ = butter(2, [700 / (sr / 2), 3500 / (sr / 2)], btype="band"); br = lfilter(b_, a_, nz)
+            env = np.sin(np.linspace(0, np.pi, nb)) ** 2; br = br / (np.abs(br).max() + 1e-9) * env * 0.07
+            y = np.concatenate([br.astype(np.float32), np.zeros(int(0.06 * sr), np.float32), y])
         out = os.path.join(a.out, f"line_{i}.wav"); sf.write(out, y, sr)
         W2, heard2 = word_times(out)
         report.append({"i": i, "text": text, "heard": heard2, "dur": round(len(y) / sr, 2), "emph_found": len(ranges), "emph": emph})

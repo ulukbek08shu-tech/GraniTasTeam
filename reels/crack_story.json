@@ -1,0 +1,281 @@
+{
+ "name": "reel_crack_story",
+ "music": {
+  "file": "feel.mp3",
+  "start": 0.0,
+  "credit": "\"I Can Feel it Coming\" Kevin MacLeod (incompetech.com), CC BY 4.0"
+ },
+ "beat": 0.03333333333333333,
+ "color": "#D9131C",
+ "musicVol": 0.3,
+ "voiceVol": 1.0,
+ "loop": true,
+ "grade": "saturate(0.9) contrast(1.08) sepia(0.06) brightness(1.0)",
+ "title": {
+  "pre": "ты нашёл",
+  "preRight": "столешницу",
+  "text": "В 2 РАЗА ДЕШЕВЛЕ",
+  "serif": "чем везде"
+ },
+ "shots": [
+  {
+   "in": 0.4,
+   "beats": 133,
+   "nat": 0.1,
+   "id": "9872"
+  },
+  {
+   "in": 0.8,
+   "beats": 110,
+   "nat": 0.1,
+   "id": "1876",
+   "head": "ЗА 1 ДЕНЬ",
+   "small": [
+    "ты счастлив"
+   ]
+  },
+  {
+   "in": 0.6,
+   "beats": 57,
+   "nat": 0.1,
+   "id": "9876"
+  },
+  {
+   "in": 2.2,
+   "beats": 99,
+   "nat": 0.1,
+   "id": "9876",
+   "head": "ТРЕЩИНА",
+   "small": [
+    "прямо у мойки"
+   ],
+   "fx": [
+    {
+     "type": "crack",
+     "delay": 0.3,
+     "pts": [
+      [
+       0.18,
+       0.715
+      ],
+      [
+       0.26,
+       0.68
+      ],
+      [
+       0.33,
+       0.69
+      ],
+      [
+       0.41,
+       0.645
+      ],
+      [
+       0.48,
+       0.655
+      ],
+      [
+       0.56,
+       0.61
+      ],
+      [
+       0.63,
+       0.62
+      ],
+      [
+       0.72,
+       0.575
+      ],
+      [
+       0.8,
+       0.585
+      ],
+      [
+       0.9,
+       0.55
+      ]
+     ]
+    }
+   ],
+   "sfx": [
+    [
+     "crack",
+     0.3,
+     0.7
+    ]
+   ]
+  },
+  {
+   "in": 2.6,
+   "beats": 66,
+   "nat": 0.1,
+   "id": "1876",
+   "fx": [
+    {
+     "type": "dark",
+     "text": "абонент не отвечает"
+    }
+   ],
+   "sfx": [
+    [
+     "ringback",
+     0.0,
+     0.35
+    ]
+   ]
+  },
+  {
+   "in": 0.5,
+   "beats": 93,
+   "nat": 0.1,
+   "id": "8392",
+   "head": "3 ПРИЧИНЫ",
+   "punch": true,
+   "sfx": [
+    [
+     "boom",
+     0.05,
+     0.5
+    ]
+   ]
+  },
+  {
+   "in": 2.4,
+   "beats": 155,
+   "nat": 0.1,
+   "id": "1887",
+   "head": "КРИВЫЕ ШКАФЫ",
+   "small": [
+    "плиту ломает её вес"
+   ],
+   "fx": [
+    {
+     "type": "arrows",
+     "y": 0.42,
+     "delay": 1.0
+    }
+   ]
+  },
+  {
+   "in": 0,
+   "beats": 171,
+   "nat": 0,
+   "file": "assets/clips/sink_light_long.mp4",
+   "head": "ОСТРЫЕ УГЛЫ",
+   "small": [
+    "трещина идёт отсюда"
+   ],
+   "fx": [
+    {
+     "type": "circle",
+     "x": 0.685,
+     "y": 0.27,
+     "r": 0.11,
+     "delay": 1.0
+    }
+   ],
+   "textY": 0.62
+  },
+  {
+   "in": 0.5,
+   "beats": 97,
+   "nat": 0.1,
+   "id": "8063",
+   "head": "ШОВ",
+   "small": [
+    "в нагруженном месте"
+   ]
+  },
+  {
+   "in": 0.5,
+   "beats": 46,
+   "nat": 0.1,
+   "id": "1744",
+   "head": "НЕ ТОЛЬКО КАМЕНЬ"
+  },
+  {
+   "in": 0.8,
+   "beats": 45,
+   "nat": 0.1,
+   "id": "8079"
+  },
+  {
+   "in": 0.5,
+   "beats": 45,
+   "nat": 0.1,
+   "id": "8576",
+   "head": "ЭТО РАБОТА",
+   "punch": true
+  },
+  {
+   "in": 0.3,
+   "beats": 89,
+   "nat": 0.1,
+   "id": "9889",
+   "head": "ЗАМЕР",
+   "small": [
+    "проверяем всё заранее"
+   ]
+  }
+ ],
+ "voice": [
+  {
+   "file": "assets/vo/crack_story/line_0.wav",
+   "start": 0.05
+  },
+  {
+   "file": "assets/vo/crack_story/line_1.wav",
+   "start": 4.433
+  },
+  {
+   "file": "assets/vo/crack_story/line_2.wav",
+   "start": 8.1
+  },
+  {
+   "file": "assets/vo/crack_story/line_3.wav",
+   "start": 10.0
+  },
+  {
+   "file": "assets/vo/crack_story/line_4.wav",
+   "start": 13.3
+  },
+  {
+   "file": "assets/vo/crack_story/line_5.wav",
+   "start": 15.5
+  },
+  {
+   "file": "assets/vo/crack_story/line_6.wav",
+   "start": 18.6
+  },
+  {
+   "file": "assets/vo/crack_story/line_7.wav",
+   "start": 23.767
+  },
+  {
+   "file": "assets/vo/crack_story/line_8.wav",
+   "start": 29.467
+  },
+  {
+   "file": "assets/vo/crack_story/line_9.wav",
+   "start": 32.7
+  },
+  {
+   "file": "assets/vo/crack_story/line_10.wav",
+   "start": 37.233
+  },
+  {
+   "file": "assets/vo/crack_story/line_11.wav",
+   "start": 40.3
+  }
+ ],
+ "end": {
+  "id": "9872",
+  "in": 1.0,
+  "beats": 132,
+  "line1": "пришли фото своей кухни",
+  "big": "В DIRECT",
+  "line2": "подскажем бесплатно",
+  "cta": "Пиши «КУХНЯ» в Direct",
+  "handle": "@granitasteam.kz · Тараз"
+ }
+}

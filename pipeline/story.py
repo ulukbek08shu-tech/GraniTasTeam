@@ -35,7 +35,7 @@ def main():
     total_beats = sum(s["beats"] for s in shots)
     props = {"dir": f"jobs/{name}", "fps": fps, "durationInFrames": round(total_beats * B * fps), "beat": B, "color": c["color"], "grade": c["grade"],
              "title": c["title"], "loop": c.get("loop", False), "shots": [{"src": f"c{i}.mp4", "beats": s["beats"], "head": s.get("head"), "small": s.get("small"), "punch": s.get("punch", False),
-             "flash": s.get("flash", False)} for i, s in enumerate(c["shots"])],
+             "flash": s.get("flash", False), "fx": s.get("fx", []), "textY": s.get("textY")} for i, s in enumerate(c["shots"])],
              "end": {**{k: c["end"][k] for k in ("line1", "big", "line2", "cta", "handle")}, "bg": f"c{len(c['shots'])}.mp4", "beats": c["end"]["beats"]}}
     pp = os.path.join(wd, "props.json"); json.dump(props, open(pp, "w"), ensure_ascii=False)
     vid = os.path.join(wd, "video.mp4")
@@ -69,6 +69,7 @@ def main():
     if drop is not None: sfx += [("riser", drop - 1.5, 0.35), ("boom", drop, 0.8)]
     t = 0.0
     for s in c["shots"]:
+        for nm, off, v in s.get("sfx", []): sfx.append((nm, t + off, v))
         if s.get("head") and t > 0: sfx.append(("pop", t + 0.03, 0.22))
         t += s["beats"] * B
     sfx.append(("whoosh", t - 0.15, 0.4))

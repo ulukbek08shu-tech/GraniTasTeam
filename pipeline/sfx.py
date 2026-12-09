@@ -139,10 +139,29 @@ def sparkle(dur=1.4):
     return norm(x * np.linspace(1, 0.3, n), 0.5)
 
 
+def crack(dur=0.9):
+    n = int(dur * SR); x = np.zeros(n); t0 = 0
+    for k in range(14):
+        L = int(np.random.uniform(0.004, 0.02) * SR); s0 = int(t0 * SR)
+        burst = np.random.randn(L) * np.exp(-np.linspace(0, 6, L)) * np.random.uniform(0.4, 1)
+        x[s0:s0 + L] += burst[: max(0, n - s0)]; t0 += np.random.uniform(0.01, 0.05)
+    tt = np.arange(n) / SR
+    x += 0.5 * np.sin(2 * np.pi * 90 * tt) * np.exp(-tt * 12)
+    return norm(x)
+
+
+def ringback(dur=2.6):
+    tt = np.arange(int(dur * SR)) / SR
+    on = ((tt % 2.0) < 1.0).astype(float)
+    x = np.sin(2 * np.pi * 425 * tt) * on
+    x = lp(x, 0.35) if False else x
+    return norm(x * 0.6, 0.45)
+
+
 LIB = {
     "pop": lambda: pop(900), "pop_low": lambda: pop(500, 0.12), "pop_high": lambda: pop(1500, 0.07),
     "click": click, "whoosh": lambda: whoosh(0.45, True), "whoosh_down": lambda: whoosh(0.5, False),
-    "swipe": swipe, "boom": boom, "riser": riser, "ding": ding, "typing": typing, "glitch": glitch, "cash": cash, "sleigh": sleigh, "sparkle": sparkle,
+    "swipe": swipe, "boom": boom, "riser": riser, "ding": ding, "typing": typing, "glitch": glitch, "cash": cash, "sleigh": sleigh, "sparkle": sparkle, "crack": crack, "ringback": ringback,
 }
 
 if __name__ == "__main__":
