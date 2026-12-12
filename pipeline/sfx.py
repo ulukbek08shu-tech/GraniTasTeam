@@ -158,10 +158,32 @@ def ringback(dur=2.6):
     return norm(x * 0.6, 0.45)
 
 
+def shutter(dur=0.32):
+    # затвор фотоаппарата: два механических щелчка + короткий шум зеркала
+    n = int(dur * SR); x = np.zeros(n)
+    for t0, amp, k in [(0.0, 1.0, 0.55), (0.11, 0.8, 0.45)]:
+        i0 = int(t0 * SR); m = int(0.045 * SR)
+        nz = np.random.randn(m) * env(m, 0.0005, 0.3, 30)
+        x[i0:i0 + m] += amp * lp(nz, k)
+        tt = np.arange(m) / SR
+        x[i0:i0 + m] += 0.35 * amp * np.sin(2 * np.pi * 2400 * tt) * np.exp(-tt * 90)
+    m = int(0.09 * SR); i0 = int(0.015 * SR)
+    x[i0:i0 + m] += 0.18 * lp(np.random.randn(m), 0.2) * env(m, 0.002, 0.5, 6)
+    return norm(x, 0.85)
+
+
+def key(dur=0.08):
+    # одна клавиша печатной машинки
+    n = int(dur * SR); tt = np.arange(n) / SR
+    x = lp(np.random.randn(n), 0.6) * np.exp(-tt * 70) + 0.4 * np.sin(2 * np.pi * 1800 * tt) * np.exp(-tt * 120)
+    return norm(x, 0.7)
+
+
 LIB = {
     "pop": lambda: pop(900), "pop_low": lambda: pop(500, 0.12), "pop_high": lambda: pop(1500, 0.07),
     "click": click, "whoosh": lambda: whoosh(0.45, True), "whoosh_down": lambda: whoosh(0.5, False),
     "swipe": swipe, "boom": boom, "riser": riser, "ding": ding, "typing": typing, "glitch": glitch, "cash": cash, "sleigh": sleigh, "sparkle": sparkle, "crack": crack, "ringback": ringback,
+    "shutter": shutter, "key": key,
 }
 
 if __name__ == "__main__":
