@@ -92,7 +92,7 @@ def matte(clip, out):
 
 
 def main():
-    preview = "--preview" in sys.argv
+    preview = "--preview" in sys.argv; nomusic = "--no-music" in sys.argv; mixonly = "--mix-only" in sys.argv or nomusic
     os.makedirs(PUB, exist_ok=True); os.makedirs(WD, exist_ok=True)
     shots = []; t = 0.0; i = 0; sfx = []; nat = []
     from concurrent.futures import ThreadPoolExecutor
@@ -142,15 +142,15 @@ def main():
     props = dict(dir=f"jobs/{NAME}", fps=FPS, durationInFrames=round(total * FPS), introEnd=intro_end, shots=shots)
     pp = os.path.join(WD, "props.json"); json.dump(props, open(pp, "w"), ensure_ascii=False, indent=1)
     vid = os.path.join(WD, "video.mp4")
-    subprocess.run(["npx", "remotion", "render", "src/index.ts", "Fashion", vid, f"--props={pp}", "--muted", "--browser-executable=/opt/pw-browsers/chromium",
+    if not mixonly: subprocess.run(["npx", "remotion", "render", "src/index.ts", "Fashion", vid, f"--props={pp}", "--muted", "--browser-executable=/opt/pw-browsers/chromium",
                     "--concurrency=4", "--codec=h264", "--crf=17", "--log=error"] + (["--scale=0.5"] if preview else []), cwd=os.path.join(ROOT, "remotion"), check=True)
     # ---- звук
     sfx += [("riser", t_split - 1.4, 0.3), ("boom", t_split, 0.6), ("whoosh", t_split - 0.2, 0.45)]
     ins = ["-i", vid,
            "-ss", str(M1[1]), "-t", f"{t_split + 0.4:.3f}", "-i", os.path.join(ROOT, M1[0]),
            "-ss", str(M2[1]), "-t", f"{total - t_split:.3f}", "-i", os.path.join(ROOT, M2[0])]
-    fl = [f"[1:a]aformat=sample_rates=48000:channel_layouts=stereo,volume=0.95,afade=t=out:st={t_split - 0.25:.3f}:d=0.6[m1]",
-          f"[2:a]aformat=sample_rates=48000:channel_layouts=stereo,volume=0.8,afade=t=in:d=0.05,afade=t=out:st={total - t_split - 1.5:.3f}:d=1.5,"
+    fl = [f"[1:a]aformat=sample_rates=48000:channel_layouts=stereo,volume={0 if nomusic else 0.95},afade=t=out:st={t_split - 0.25:.3f}:d=0.6[m1]",
+          f"[2:a]aformat=sample_rates=48000:channel_layouts=stereo,volume={0 if nomusic else 0.8},afade=t=in:d=0.05,afade=t=out:st={total - t_split - 1.5:.3f}:d=1.5,"
           f"adelay={int(t_split * 1000)}|{int(t_split * 1000)}[m2]"]
     mix = ["[m1]", "[m2]"]; n = 3
     for i, t0, d, v in nat:
@@ -160,9 +160,9 @@ def main():
     for k, (nm, tt, v) in enumerate(sfx):
         ins += ["-i", os.path.join(ROOT, f"assets/sfx/{nm}.wav")]; ms = int(max(0, tt) * 1000)
         fl.append(f"[{n}:a]aformat=sample_rates=48000:channel_layouts=stereo,volume={v},adelay={ms}|{ms}[x{k}]"); mix.append(f"[x{k}]"); n += 1
-    fl.append("".join(mix) + f"amix=inputs={len(mix)}:normalize=0:duration=longest,atrim=0:{total:.3f},loudnorm=I=-14:TP=-1.5:LRA=11,aresample=48000[a]")
+    fl.append("".join(mix) + f"amix=inputs={len(mix)}:normalize=0:duration=longest,atrim=0:{total:.3f},loudnorm=I={-20 if nomusic else -14}:TP=-1.5:LRA=11,aresample=48000[a]")
     sc = os.path.join(WD, "mix.ffscript"); open(sc, "w").write(";\n".join(fl))
-    out = os.path.join(ROOT, "output", f"{NAME}{'_preview' if preview else ''}.mp4")
+    out = os.path.join(ROOT, "output", f"{NAME}{'_preview' if preview else ''}{'_no_music' if nomusic else ''}.mp4")
     subprocess.run(["ffmpeg", "-y", "-v", "error", *ins, "-filter_complex_script", sc, "-map", "0:v", "-map", "[a]", "-c:v", "copy", "-c:a", "aac",
                     "-b:a", "256k", "-movflags", "+faststart", out], check=True)
     print("ok", out, f"{total:.1f}s", "split", round(t_split, 2))

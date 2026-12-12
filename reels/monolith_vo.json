@@ -1,0 +1,195 @@
+{
+ "name": "reel_monolith_vo",
+ "music": {
+  "file": "gocart.mp3",
+  "start": 52.752,
+  "title": "Go Cart - Drop Mix",
+  "credit": "\"Go Cart - Drop Mix\" Kevin MacLeod (incompetech.com), CC BY 4.0"
+ },
+ "beat": 0.5108,
+ "color": "#D9131C",
+ "grade": "saturate(0.92) contrast(1.04) sepia(0.10) brightness(1.03)",
+ "title": {
+  "pre": "как мы",
+  "preRight": "это",
+  "text": "ЗАНЕСЛИ",
+  "swap": 3,
+  "serif": "лежак для спа в узкий коридор"
+ },
+ "shots": [
+  {
+   "id": "1894",
+   "in": 1.8,
+   "beats": 6,
+   "nat": 0.0
+  },
+  {
+   "id": "1869",
+   "in": 0.9,
+   "beats": 3,
+   "head": "ПРИВЕЗЛИ",
+   "small": [
+    "разгружаем вручную"
+   ],
+   "nat": 0.3
+  },
+  {
+   "id": "1882",
+   "in": 1.9,
+   "beats": 3,
+   "small": [
+    "несём всей бригадой"
+   ],
+   "nat": 0.3
+  },
+  {
+   "id": "1870",
+   "in": 0.2,
+   "beats": 3,
+   "head": "ДВЕРЬ",
+   "small": [
+    "проходим впритык"
+   ],
+   "nat": 0.3
+  },
+  {
+   "id": "1872",
+   "in": 1.3,
+   "beats": 4,
+   "head": "НА РЕБРО",
+   "small": [
+    "разворачиваем в проёме"
+   ],
+   "punch": true,
+   "nat": 0.3
+  },
+  {
+   "id": "1885",
+   "in": 2.0,
+   "beats": 4,
+   "small": [
+    "сантиметр за сантиметром"
+   ],
+   "nat": 0.3
+  },
+  {
+   "id": "1884",
+   "in": 4.6,
+   "beats": 3,
+   "small": [
+    "почти на месте"
+   ],
+   "nat": 0.3
+  },
+  {
+   "id": "1866",
+   "in": 0.4,
+   "beats": 4,
+   "head": "КЛЕЙ",
+   "small": [
+    "по всей площади"
+   ],
+   "nat": 1.0,
+   "duck": true
+  },
+  {
+   "id": "1873",
+   "in": 2.2,
+   "beats": 4,
+   "head": "СТАВИМ",
+   "small": [
+    "на основание"
+   ],
+   "nat": 0.5
+  },
+  {
+   "id": "1887",
+   "in": 2.6,
+   "beats": 3,
+   "head": "ПО УРОВНЮ",
+   "nat": 1.0,
+   "duck": true
+  },
+  {
+   "id": "1888",
+   "in": 0.0,
+   "beats": 6,
+   "head": "ПЛЁНКА",
+   "small": [
+    "самый приятный момент"
+   ],
+   "nat": 1.0,
+   "duck": true
+  },
+  {
+   "id": "1880",
+   "in": 2.0,
+   "beats": 3,
+   "nat": 0.3
+  },
+  {
+   "id": "1891",
+   "in": 1.8,
+   "beats": 5,
+   "head": "ГОТОВО",
+   "punch": true,
+   "flash": true,
+   "nat": 0.2,
+   "drop": true
+  }
+ ],
+ "end": {
+  "id": "1893",
+  "in": 1.0,
+  "beats": 7,
+  "line1": "сделаем из камня то,",
+  "big": "ЗА ЧТО ДРУГИЕ",
+  "line2": "не берутся",
+  "cta": "Пиши «ХОЧУ» в Direct",
+  "handle": "@granitasteam.kz · Тараз"
+ },
+ "voice": [
+  {
+   "file": "assets/vo/spa_lounger/line_0.wav",
+   "start": 0.15
+  },
+  {
+   "file": "assets/vo/spa_lounger/line_1.wav",
+   "start": 3.1
+  },
+  {
+   "file": "assets/vo/spa_lounger/line_2.wav",
+   "start": 6.2
+  },
+  {
+   "file": "assets/vo/spa_lounger/line_3.wav",
+   "start": 7.75
+  },
+  {
+   "file": "assets/vo/spa_lounger/line_4.wav",
+   "start": 11.8
+  },
+  {
+   "file": "assets/vo/spa_lounger/line_5.wav",
+   "start": 13.35
+  },
+  {
+   "file": "assets/vo/spa_lounger/line_6.wav",
+   "start": 15.4
+  },
+  {
+   "file": "assets/vo/spa_lounger/line_7.wav",
+   "start": 19.0
+  },
+  {
+   "file": "assets/vo/spa_lounger/line_8.wav",
+   "start": 23.55
+  },
+  {
+   "file": "assets/vo/spa_lounger/line_9.wav",
+   "start": 25.95
+  }
+ ],
+ "musicVol": 0.32,
+ "voiceVol": 1.15
+}

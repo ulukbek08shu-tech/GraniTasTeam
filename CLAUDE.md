@@ -108,3 +108,7 @@
   «МЕРОПРИЯТИЕ» в бит (постерный стиль), финал — стоп-кадр + печать «ДЕЛО ЗАКРЫТО». Музыка: Industrial Cinematic (от 13.166, v2 — динамика) + Funkorama (от 8.963), Kevin MacLeod CC BY.
   v2: рамп скорости (`ramp` fs|sf через Freeze+покадровый маппинг), хлыст-переходы с размытием (`whip`), удары на долю (`bumps`),
   тряска на удар-склейках, разделённый экран из 3 полос (`split`). Фото в том же стиле: output/sherlock_photos (colorhold + зерно + виньетка + подпись PT Mono).
+- Белый «монолит» в reels/monolith.json — это **каменный лежак для спа**. Версия с озвучкой: reels/monolith_vo.json
+  (`python3 pipeline/story.py reels/monolith_vo.json --music assets/gocart.mp3`), голос Piper dmitri ls 0.86, рекламная манера
+  (образец владельца — реклама Freedom Travel: мужской диктор ~154 сл/мин, короткие фразы под смену кадра, музыка ~117 BPM под голосом).
+  Фразы: assets/vo/spa_lounger/lines.txt. Piper плохо говорит «Спа-лежак» в начале фразы, «Дверь — впритык», «Ставим» перед точкой.
