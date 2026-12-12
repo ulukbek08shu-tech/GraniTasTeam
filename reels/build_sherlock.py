@@ -9,21 +9,26 @@ import numpy as np
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 NAME = "sherlock"; FPS = 30
 PUB = os.path.join(ROOT, "remotion/public/jobs", NAME); WD = os.path.join(ROOT, "work", NAME)
-B1, M1 = 0.5341, ("assets/music/Spy_Glass.mp3", 0.627)      # бит и старт (на долю) музыки начала
+B1, M1 = 0.5341, ("assets/music/Industrial_Cinematic.mp3", 13.166)  # бит и старт (сильная доля) музыки начала
 B2, M2 = 0.6037, ("assets/music/Funkorama.mp3", 8.963)      # музыка мероприятия
 
 # --- начало: фэшн-съёмка образа (ч/б + золотая лупа)
 INTRO = [
-    dict(id=2119, at=0.0, beats=3, top="ДЕЛО № 221B", flash=False),
-    dict(id=2142, at=0.4, beats=2, punch=True),
-    dict(id=2184, at=0.0, beats=2, rate=0.8),
-    dict(id=2122, at=0.0, beats=2, rate=0.7),
-    dict(id=2113, at=1.7, beats=2, freeze=0.55, label="LOOK 01 · ЛУПА"),
-    dict(id=2121, at=0.8, beats=7, behind=dict(text="SHERLOCK", sub="ЮНЫЙ ДЕТЕКТИВ", y=0.215), flash=True),
-    dict(id=2185, at=2.0, beats=3, rate=0.75),
-    dict(id=2180, at=0.2, beats=3, freeze=0.6, label="LOOK 02 · ТРУБКА"),
-    dict(id=2117, at=4.2, beats=2, punch=True),
-    dict(id=2180, at=6.4, beats=4, center="ЭЛЕМЕНТАРНО", centerSub="ФЭШН-ИСТОРИЯ"),
+    dict(id=2119, at=0.0, beats=2, top="ДЕЛО № 221B"),
+    dict(id=2142, at=0.4, beats=1, punch=True),
+    dict(id=2184, at=0.0, beats=1, punch=True),
+    dict(id=2142, at=2.0, beats=1, punch=True),
+    dict(id=2122, at=0.0, beats=2, ramp="fs", whip=1),
+    dict(split=[(2184, 1.5), (2143, 2.5), (2113, 2.2)], beats=2),
+    dict(id=2113, at=1.7, beats=2, freeze=0.55, label="LOOK 01 · ЛУПА", whip=-1),
+    dict(id=2121, at=0.8, beats=7, behind=dict(text="SHERLOCK", sub="ЮНЫЙ ДЕТЕКТИВ", y=0.215), flash=True, bumps=True),
+    dict(id=2185, at=1.0, beats=2, ramp="fs", whip=1),
+    dict(id=2180, at=0.2, beats=2, freeze=0.55, label="LOOK 02 · ТРУБКА"),
+    dict(id=2117, at=4.2, beats=1, punch=True),
+    dict(id=2143, at=3.0, beats=1, punch=True),
+    dict(id=2184, at=3.2, beats=1, punch=True),
+    dict(id=2116, at=2.0, beats=1, punch=True),
+    dict(id=2180, at=5.6, beats=4, ramp="sf", center="ЭЛЕМЕНТАРНО", centerSub="ФЭШН-ИСТОРИЯ", whip=-1),
 ]
 # --- мероприятие: цвет, в бит
 EVENT = [
@@ -47,10 +52,11 @@ def src_of(i): return glob.glob(os.path.join(ROOT, f"input/sherlock/IMG_{i}.*"))
 
 
 def prep(i, s, intro):
-    out = os.path.join(PUB, f"c{i}.mp4")
-    need = s["beats"] * (B1 if intro else B2) * s.get("rate", 1) + 0.4
+    k = 1.35 if s.get("ramp") else s.get("rate", 1)
+    need = s["beats"] * (B1 if intro else B2) * k + 0.4
+    out = os.path.join(PUB, f"c_{s['id']}_{s['at']}_{need:.2f}_{int(intro)}.mp4")
     if os.path.exists(out): return out
-    trf = os.path.join(WD, f"c{i}.trf")
+    trf = out.replace(".mp4", ".trf")
     subprocess.run(["ffmpeg", "-v", "error", "-y", "-ss", str(s["at"]), "-t", f"{need:.3f}", "-i", src_of(s["id"]), "-vf",
                     f"scale=1080:-2,vidstabdetect=shakiness=6:accuracy=12:result={trf}", "-f", "null", "-"], check=True)
     grade = ("colorhold=color=0xD8B030:similarity=0.18:blend=0.12,eq=contrast=1.28:brightness=-0.05:gamma=0.9" if intro
@@ -91,15 +97,30 @@ def main():
     shots = []; t = 0.0; i = 0; sfx = []; nat = []
     from concurrent.futures import ThreadPoolExecutor
     plan = [(s, True) for s in INTRO] + [(s, False) for s in EVENT]
-    with ThreadPoolExecutor(4) as ex: list(ex.map(lambda a: prep(a[0], *a[1]), enumerate(plan)))
+    def prep_any(a):
+        i, (s, intro) = a
+        if s.get("split"):
+            return [prep(i, dict(id=x, at=y, beats=s["beats"]), intro) for x, y in s["split"]]
+        return prep(i, s, intro)
+    with ThreadPoolExecutor(4) as ex: files = list(ex.map(prep_any, enumerate(plan)))
+    files = [f if isinstance(f, list) else f for f in files]
     intro_end = None
     for i, (s, intro) in enumerate(plan):
         B = B1 if intro else B2
         d = s["beats"] * B
         if not intro and intro_end is None: intro_end = round(t * FPS)
-        sh = dict(src=f"c{i}.mp4", startF=round(t * FPS), durF=round((t + d) * FPS) - round(t * FPS), part="intro" if intro else "event")
-        for k in ("rate", "flash", "punch", "top", "center", "centerSub", "poster"):
+        fl = files[i]
+        sh = dict(src=os.path.basename(fl[0] if isinstance(fl, list) else fl), startF=round(t * FPS), durF=round((t + d) * FPS) - round(t * FPS), part="intro" if intro else "event")
+        if isinstance(fl, list): sh["srcs"] = [os.path.basename(x) for x in fl]; sfx += [("swipe", t + j * d / 3 * 0.75, 0.35) for j in range(3)]
+        for k in ("rate", "flash", "punch", "top", "center", "centerSub", "poster", "ramp"):
             if s.get(k) is not None: sh[k] = s[k]
+        if intro and s.get("punch"): sh["shakeIn"] = True; sfx.append(("pop_low", t, 0.25))
+        if s.get("bumps"): sh["bumps"] = B * FPS
+        if s.get("whip"):
+            sh["whipIn"] = s["whip"]
+            if shots: shots[-1]["whipOut"] = s["whip"]
+            sfx.append(("whoosh", t - 0.2, 0.5))
+        if s.get("ramp") == "fs": sfx.append(("whoosh_down", t + d * 0.4, 0.3))
         if s.get("freeze") is not None:
             sh["freezeAt"] = round(s["freeze"] * FPS); sh["freezeLabel"] = s.get("label")
             sfx.append(("shutter", t + s["freeze"], 0.9))
@@ -107,7 +128,7 @@ def main():
             st = s["stamp"]; sh["stamp"] = dict(big=st["big"], small=st["small"], at=round(st["at"] * FPS))
             sfx += [("boom", t + st["at"] + 5 / FPS, 0.7), ("pop_low", t + st["at"] + 5 / FPS, 0.5)]
         if s.get("behind"):
-            fg = f"fg{i}.webm"; matte(os.path.join(PUB, f"c{i}.mp4"), os.path.join(PUB, fg))
+            fg = os.path.basename(fl).replace(".mp4", "_fg.webm"); matte(fl, os.path.join(PUB, fg))
             sh["behind"] = {**s["behind"], "fg": fg}; sfx += [("boom", t + 2 / FPS, 0.55), ("typing", t + 14 / FPS, 0.35)]
         if s.get("top"): sfx.append(("typing", t + 4 / FPS, 0.4))
         if s.get("center"): sfx += [("whoosh_down", t + 2 / FPS, 0.35), ("typing", t + 12 / FPS, 0.3)]
@@ -133,7 +154,7 @@ def main():
           f"adelay={int(t_split * 1000)}|{int(t_split * 1000)}[m2]"]
     mix = ["[m1]", "[m2]"]; n = 3
     for i, t0, d, v in nat:
-        ins += ["-i", os.path.join(PUB, f"c{i}.mp4")]
+        ins += ["-i", files[i]]
         fl.append(f"[{n}:a]atrim=0:{d:.3f},asetpts=PTS-STARTPTS,aformat=sample_rates=48000:channel_layouts=stereo,afade=t=in:d=0.04,"
                   f"afade=t=out:st={d - 0.06:.3f}:d=0.06,volume={v},adelay={int(t0 * 1000)}|{int(t0 * 1000)}[n{i}]"); mix.append(f"[n{i}]"); n += 1
     for k, (nm, tt, v) in enumerate(sfx):

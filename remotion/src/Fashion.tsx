@@ -7,6 +7,11 @@ import { fitText } from "@remotion/layout-utils";
 export type FashionShot = {
   src: string; startF: number; durF: number; part: "intro" | "event";
   rate?: number;                 // скорость воспроизведения
+  ramp?: "fs" | "sf";            // рамп скорости: быстро→медленно / медленно→быстро
+  bumps?: number;                // удар-зум и тряска на каждую долю (длина доли в кадрах)
+  whipIn?: number; whipOut?: number; // переход-«хлыст» с размытием (направление ±1)
+  srcs?: string[];               // разделённый экран: три полосы
+  shakeIn?: boolean;
   flash?: boolean;               // вспышка на входе
   punch?: boolean;               // удар-зум на входе
   freezeAt?: number;             // кадр внутри шота: стоп-кадр «фотография»
@@ -62,6 +67,35 @@ const Typed: React.FC<{ text: string; start?: number; size?: number; color?: str
     {text.slice(0, n)}<span style={{ opacity: caret ? 1 : 0 }}>▍</span></div>;
 };
 
+export const rampSpeed = (u: number, ramp?: string) => {
+  if (!ramp) return 1;
+  const sg = (x: number) => 1 / (1 + Math.exp(-x));
+  return ramp === "fs" ? 0.3 + 2.1 * (1 - sg((u - 0.45) / 0.05)) : 0.3 + 2.1 * sg((u - 0.6) / 0.05);
+};
+const rampFrame = (f: number, durF: number, ramp?: string) => { let acc = 0; for (let i = 0; i < f; i++) acc += rampSpeed(i / durF, ramp); return Math.round(acc); };
+
+/** разделённый экран: три вертикальные полосы появляются по очереди */
+const Split: React.FC<{ srcs: string[]; dir: string; durF: number; width: number; height: number }> = ({ srcs, dir, durF, width, height }) => {
+  const f = useCurrentFrame();
+  const w = width / srcs.length;
+  return (
+    <AbsoluteFill style={{ background: "#0b0b0b" }}>
+      {srcs.map((sr, k) => {
+        const st = Math.round((k * durF) / srcs.length * 0.75);
+        const e = interpolate(f - st, [0, 6], [0, 1], { ...clamp, easing: Easing.out(Easing.cubic) });
+        const dy = (k % 2 ? 1 : -1) * height * (1 - e);
+        return (
+          <div key={k} style={{ position: "absolute", left: k * w + 4, top: 0, width: w - 8, height, overflow: "hidden", translate: `0 ${dy}px`, opacity: e > 0 ? 1 : 0 }}>
+            <div style={{ position: "absolute", left: -(width - w) / 2, top: 0, width, height, scale: String(interpolate(f, [st, durF], [1.12, 1.2], clamp)) }}>
+              {f >= st ? <Sequence from={st} layout="none"><Video src={`${dir}/${sr}`} /></Sequence> : null}
+            </div>
+          </div>
+        );
+      })}
+    </AbsoluteFill>
+  );
+};
+
 const Shot: React.FC<{ s: FashionShot; dir: string; width: number; height: number }> = ({ s, dir, width, height }) => {
   const f = useCurrentFrame();
   const intro = s.part === "intro";
@@ -73,7 +107,8 @@ const Shot: React.FC<{ s: FashionShot; dir: string; width: number; height: numbe
   const grade = intro ? "contrast(1.06)" : "saturate(1.18) contrast(1.06) brightness(1.03)";
   const vid = (
     <AbsoluteFill style={{ scale: String(push * punch), filter: grade }}>
-      {frozen ? <Freeze frame={Math.round(s.freezeAt! * (s.rate ?? 1))}><Video src={src} /></Freeze> : <Video src={src} rate={s.rate} />}
+      {frozen ? <Freeze frame={s.ramp ? rampFrame(s.freezeAt!, s.durF, s.ramp) : Math.round(s.freezeAt! * (s.rate ?? 1))}><Video src={src} /></Freeze>
+        : s.ramp ? <Freeze frame={rampFrame(f, s.durF, s.ramp)}><Video src={src} /></Freeze> : <Video src={src} rate={s.rate} />}
     </AbsoluteFill>
   );
   // стоп-кадр «фотография»: вспышка, рамка, подпись
@@ -83,6 +118,12 @@ const Shot: React.FC<{ s: FashionShot; dir: string; width: number; height: numbe
   const flashIn = s.flash ? interpolate(f, [0, 4], [0.85, 0], clamp) : 0;
   const flashFreeze = frozen ? interpolate(fk, [0, 1, 6], [1, 0.95, 0], clamp) : 0;
   const tEnd = s.durF;
+  let mx = 0, my = 0, msc = 1, mblur = 0, mrot = 0;
+  if (s.whipIn && f < 4) { const e = Easing.out(Easing.cubic)(f / 4); mx += s.whipIn * width * 0.5 * (1 - e); mblur += 22 * (1 - e); }
+  if (s.whipOut && f > s.durF - 5) { const e = Easing.in(Easing.cubic)((f - (s.durF - 5)) / 5); mx -= s.whipOut * width * 0.5 * e; mblur += 22 * e; }
+  if (s.bumps) { const ph = f % s.bumps; const k = Math.exp(-ph / 3); msc *= 1 + 0.045 * k; mx += Math.sin(f * 9.1) * 7 * k; my += Math.cos(f * 7.3) * 5 * k; mrot += Math.sin(f * 5.7) * 0.5 * k; }
+  if (s.shakeIn && f < 7) { const k = 1 - f / 7; mx += Math.sin(f * 11) * 16 * k; my += Math.cos(f * 13) * 10 * k; mrot += Math.sin(f * 8) * 1.2 * k; }
+  const motion: React.CSSProperties = { translate: `${mx}px ${my}px`, scale: String(msc), rotate: `${mrot}deg`, filter: mblur > 0.5 ? `blur(${mblur}px)` : undefined };
 
   // текст за героем
   let behind: React.ReactNode = null;
@@ -97,8 +138,9 @@ const Shot: React.FC<{ s: FashionShot; dir: string; width: number; height: numbe
       </AbsoluteFill>
     );
   }
+  if (s.srcs) return <AbsoluteFill style={motion}><Split srcs={s.srcs.map((x) => x)} dir={dir} durF={s.durF} width={width} height={height} /></AbsoluteFill>;
   return (
-    <AbsoluteFill style={{ background: "#0b0b0b" }}>
+    <AbsoluteFill style={{ background: "#0b0b0b", ...motion }}>
       <AbsoluteFill style={{ scale: String(photoScale), rotate: `${photoRot}deg`, border: frozen ? `${interpolate(fk, [0, 8], [0, 22], clamp)}px solid #F4F1EA` : undefined,
         boxShadow: frozen ? "0 40px 90px rgba(0,0,0,0.6)" : undefined, overflow: "hidden" }}>
         {vid}
