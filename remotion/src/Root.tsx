@@ -4,6 +4,7 @@ import { Montage, MontageProps } from "./Montage";
 import { Promo, PromoProps } from "./Promo";
 import { Story, StoryProps } from "./Story";
 import { Fashion, FashionProps } from "./Fashion";
+import { ComboDemo, ComboDemoProps } from "./ComboText";
 import { CrackCartoon, CrackCartoonProps } from "./CrackCartoon";
 import { CrackFlat, CrackFlatProps } from "./CrackFlat";
 
@@ -16,6 +17,16 @@ const demo: MontageProps = {
 
 export const Root: React.FC = () => (
   <>
+  <Composition
+    id="ComboDemo"
+    component={ComboDemo}
+    defaultProps={{} as ComboDemoProps}
+    width={1080}
+    height={1920}
+    fps={30}
+    durationInFrames={300}
+    calculateMetadata={({ props }) => ({ fps: props.fps ?? 30, durationInFrames: props.durationInFrames ?? 300 })}
+  />
   <Composition
     id="Fashion"
     component={Fashion}
