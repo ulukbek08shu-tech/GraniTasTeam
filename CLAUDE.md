@@ -120,3 +120,9 @@
   fade (узкое слово с градиентом цвет→прозрачный книзу, растворяется в небо + синяя рукописная Marck Script).
   В образце: Druk Cyr / Stadium Display / Savoye LET (платные) → замены Fira Sans Extra Condensed 900 / Oswald / Great Vibes.
   Лучше всего — на чистом небе над героем; на пёстром фоне — затемнение сверху.
+- **Клиент 2 — «Предложение»** (романтический вечер → предложение → друзья/салют → гулянка → дом): `python3 reels/build_proposal.py [--mix-only]`
+  (ffmpeg-конвейер без Remotion: vidstab каждого кадра с рук, 1080x1920, xfade-переходы fade/fadeblack/fadewhite/smoothleft/zoomin/hblur,
+  эффекты гулянки shake/rgb/trail/strobe/club; звук в numpy: Night in Venice «через стекло» (ФНЧ+эхо) на кадрах снаружи `out=1`,
+  Dreams Become Real — нарастание (~45 с трека) на кольцо (IMG_2265), Movement Proposition от 3.39 (126 BPM, кадры по 2 доли), на «клубе» — глухо;
+  толпа для дрона — гул из IMG_2381/2382). Исходники input/client2 (Drive «Клиент 2»; дубли h264 — в _dupes). Цветокоррекции пока НЕТ (просьба владельца).
+  Дрон — только кэш DJI Fly 480x864 (апскейл) → попросить оригиналы с карты дрона. Финал «дом» — ждём казахскую музыку от владельца.
