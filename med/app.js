@@ -215,7 +215,10 @@ function confirmBtn(b, label, fn) {
 let DP = null;
 const standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone;
 const hideInst = () => { $('inst').classList.add('hide'); store('installed', 1); };
-if (standalone) hideInst(); else if (!store('installed')) $('inst').classList.remove('hide');
+let framed = false; try { framed = window.top !== window; } catch (e) { framed = true; }
+// внутри чужой страницы (iframe) установить приложение нельзя — баннер не показываем
+if (standalone) hideInst();
+else if (!framed && !store('installed')) $('inst').classList.remove('hide');
 addEventListener('beforeinstallprompt', e => { e.preventDefault(); DP = e; });
 addEventListener('appinstalled', hideInst);
 $('instBtn').onclick = async () => {
