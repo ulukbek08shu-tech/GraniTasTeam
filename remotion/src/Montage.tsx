@@ -36,18 +36,25 @@ const ease = Easing.bezier(0.16, 1, 0.3, 1);
 // ------------------------------------------------------------------ fonts
 let fontsLoaded: Promise<void> | null = null;
 let fontsReady = false;
+// шрифты грузим сразу при загрузке модуля в каждой вкладке рендера и держим рендер до их готовности:
+// иначе первый кадр каждой вкладки (при --concurrency>1) рисовался без текста — «мигание»
+const startFonts = () => {
+  if (fontsLoaded || typeof document === "undefined") return;
+  const faces = [["Inter-Black.otf", "900"], ["Inter-ExtraBold.otf", "800"], ["Inter-SemiBold.otf", "600"]].map(
+    ([f, w]) => new FontFace("MontageInter", `url(${staticFile("fonts/" + f)})`, { weight: w }),
+  );
+  faces.push(...sceneFontFaces((f) => staticFile(f)));
+  const h = delayRender("fonts-module");
+  fontsLoaded = Promise.all(faces.map((f) => f.load().then((ff) => { (document as any).fonts.add(ff); }).catch(() => undefined)))
+    .then(() => (document as any).fonts.ready).then(() => { fontsReady = true; continueRender(h); });
+};
+startFonts();
 const useFonts = () => {
   const [handle] = React.useState(() => (fontsReady ? null : delayRender("fonts")));
   const [ready, setReady] = React.useState(fontsReady);
   React.useEffect(() => {
-    if (!fontsLoaded) {
-      const faces = [["Inter-Black.otf", "900"], ["Inter-ExtraBold.otf", "800"], ["Inter-SemiBold.otf", "600"]].map(
-        ([f, w]) => new FontFace("MontageInter", `url(${staticFile("fonts/" + f)})`, { weight: w }),
-      );
-      faces.push(...sceneFontFaces((f) => staticFile(f)));
-      fontsLoaded = Promise.all(faces.map((f) => f.load().then((ff) => { (document as any).fonts.add(ff); }).catch(() => undefined))).then(() => { fontsReady = true; });
-    }
-    fontsLoaded.then(() => setReady(true));
+    startFonts();
+    fontsLoaded!.then(() => setReady(true));
   }, []);
   // отпускаем рендер только после перерисовки с загруженными шрифтами (иначе размеры текста считаются неверно)
   React.useEffect(() => { if (ready && handle !== null) continueRender(handle); }, [ready, handle]);

@@ -549,7 +549,7 @@ def cmd_render(a):
     with open(os.path.join(d, "props.json"), "w", encoding="utf-8") as fh: json.dump(props, fh, ensure_ascii=False)
     silent = os.path.join(d, "render_video.mp4")
     cmd = ["npx", "remotion", "render", "src/index.ts", "Montage", silent, f"--props={os.path.join(d, 'props.json')}",
-           "--muted", "--browser-executable=/opt/pw-browsers/chromium", f"--concurrency={os.cpu_count()}",
+           "--muted", "--browser-executable=/opt/pw-browsers/chromium", "--concurrency=1",  # при >1 часть кадров рисовалась без субтитров (мигание) — проверено 19.12
            "--codec=h264", "--crf=18", "--log=error"]
     if a.preview: cmd += ["--scale=0.5"]
     if a.frames: cmd += [f"--frames={a.frames}"]

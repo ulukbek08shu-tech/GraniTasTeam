@@ -215,7 +215,7 @@ export const SceneCaptions: React.FC<{ data: SceneData; pl: Placement; cuts: num
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
   const t = frame / fps;
-  const layerOf = (m: string) => (m === "overlay" ? "overlay" : m === "lower" ? "front" : "back");
+  const layerOf = (m: string) => (m === "overlay" ? "overlay" : m === "behind" ? "back" : "front");
   const pages = data.pages.filter((pg) => layerOf(pg.mode) === layer && t >= pg.start - 0.1 && t <= pg.end + 0.1);
   return <>{pages.map((pg, i) => pg.style === "poster"
     ? <PosterPage key={`${pg.start}-${i}`} pg={pg} pl={pl} track={data.track} cuts={cuts} />

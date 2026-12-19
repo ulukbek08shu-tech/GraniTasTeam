@@ -125,7 +125,7 @@ def style_pages(work_dir, cap_pages, cr, fps):
             return float(a.mean()) if a.size else 1.0
         short = len(words) <= 3 and len("".join(words)) <= 16
         mode = "lower"
-        if face and short and any(w["hl"] for w in pg["words"]) and behind_count * 4 <= k and k > 1:
+        if cc.get("behind", True) and face and short and any(w["hl"] for w in pg["words"]) and behind_count * 4 <= k and k > 1:
             mode = "behind"
         elif sky_h >= vh * 0.15:
             mode = "sky"
@@ -179,5 +179,8 @@ def style_pages(work_dir, cap_pages, cr, fps):
             "lines": lines,
         })
     cap.release()
+    # без «дыр» между страницами: страница держится до начала следующей (если пауза короче 0.7 с) — текст не мигает
+    for a, b in zip(out, out[1:]):
+        if 0 < b["start"] - a["end"] < 0.7: a["end"] = b["start"]
     track = [f["T"] for f in scene["frames"]]
     return out, track, scene["hasFg"]
