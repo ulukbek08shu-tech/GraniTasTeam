@@ -144,3 +144,121 @@ export const IconCards: React.FC<{ items: IconItem[]; durF: number; side?: "left
     </div>
   );
 };
+
+// ------------------------------------------------------------------ уход на моушн-фон: видео закрывается, голос идёт, слова набираются крупно
+export type SceneWord = { text: string; t: number; e: number; accent?: boolean };
+const rnd = (s: number) => { const x = Math.sin(s * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
+export const TextScene: React.FC<{ words: SceneWord[]; durF: number; label?: string; accent?: string }> = ({ words, durF, label, accent = "#E9C46A" }) => {
+  const f = useCurrentFrame();
+  const { fps, width, height } = useVideoConfig();
+  const t = f / fps;
+  // вход: круг раскрывается из центра; выход: круг схлопывается
+  const rIn = interpolate(f, [0, 9], [0, 1], { ...clamp, easing: Easing.bezier(0.6, 0, 0.2, 1) });
+  const rOut = interpolate(f, [durF - 8, durF], [1, 0], { ...clamp, easing: Easing.bezier(0.6, 0, 0.2, 1) });
+  const R = Math.hypot(width, height) * 0.55 * Math.min(rIn, rOut);
+  // фразы по знакам препинания
+  const phrases: SceneWord[][] = []; let cur: SceneWord[] = [];
+  words.forEach((w) => { cur.push(w); if (/[.,!?…:;—]$/.test(w.text)) { phrases.push(cur); cur = []; } });
+  if (cur.length) phrases.push(cur);
+  const pi = Math.max(0, phrases.findIndex((p, i) => t >= p[0].t - 0.05 && (i === phrases.length - 1 || t < phrases[i + 1][0].t - 0.05)));
+  const fs = width * 0.092;
+  const glowX = 0.5 + 0.28 * Math.sin(t * 0.7), glowY = 0.42 + 0.12 * Math.cos(t * 0.5);
+  return (
+    <AbsoluteFill style={{ clipPath: `circle(${R}px at 50% 50%)` }}>
+      {/* фон: графит, сетка, вращающийся пунктирный круг, плавающее свечение, зерно */}
+      <AbsoluteFill style={{ background: "radial-gradient(ellipse at 50% 40%, #23252c 0%, #121317 60%, #0a0a0c 100%)" }} />
+      <AbsoluteFill style={{ backgroundImage: "linear-gradient(rgba(255,255,255,0.06) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.06) 1px, transparent 1px)",
+        backgroundSize: "72px 72px", translate: `0 ${(t * 12) % 72}px` }} />
+      <AbsoluteFill style={{ background: `radial-gradient(circle at ${glowX * 100}% ${glowY * 100}%, ${accent}44 0%, ${accent}18 24%, transparent 50%)` }} />
+      <svg width={width} height={height} style={{ position: "absolute", inset: 0 }}>
+        <circle cx={width / 2} cy={height * 0.47} r={width * 0.62} fill="none" stroke="rgba(255,255,255,0.18)" strokeWidth={2.5} strokeDasharray="6 14"
+          transform={`rotate(${t * 8} ${width / 2} ${height * 0.47})`} />
+        <circle cx={width / 2} cy={height * 0.47} r={width * 0.42} fill="none" stroke="rgba(255,255,255,0.12)" strokeWidth={2} strokeDasharray="2 10"
+          transform={`rotate(${-t * 12} ${width / 2} ${height * 0.47})`} />
+        {new Array(28).fill(0).map((_, i) => {
+          const x = rnd(i) * width, y = ((rnd(i + 50) * height - t * (20 + rnd(i + 9) * 40)) % height + height) % height;
+          return <circle key={i} cx={x} cy={y} r={1.5 + rnd(i + 3) * 2.5} fill="#fff" opacity={0.08 + rnd(i + 7) * 0.18} />;
+        })}
+      </svg>
+      {label ? (
+        <div style={{ position: "absolute", top: height * 0.3, width: "100%", display: "flex", justifyContent: "center", gap: 12, alignItems: "center",
+          opacity: interpolate(f, [6, 14], [0, 1], clamp) }}>
+          <div style={{ width: 14, height: 14, borderRadius: 999, background: accent, boxShadow: `0 0 14px ${accent}` }} />
+          <div style={{ fontFamily: WIDE, fontWeight: 700, fontSize: 30, color: "rgba(255,255,255,0.7)", letterSpacing: "0.18em", textTransform: "uppercase" }}>{label}</div>
+        </div>
+      ) : null}
+      {phrases.map((ph, i) => {
+        const p0 = ph[0].t;
+        const vis = i === pi ? 1 : 0;
+        if (Math.abs(i - pi) > 1) return null;
+        const leaving = i < pi;
+        const lk = leaving ? interpolate(t, [phrases[pi][0].t - 0.05, phrases[pi][0].t + 0.2], [0, 1], clamp) : 0;
+        if (!vis && !leaving) return null;
+        return (
+          <div key={i} style={{ position: "absolute", top: height * 0.38, left: width * 0.07, width: width * 0.86, display: "flex", flexWrap: "wrap",
+            justifyContent: "center", columnGap: fs * 0.28, rowGap: fs * 0.08, opacity: leaving ? 1 - lk : 1, translate: `0 ${-lk * fs * 1.2}px`,
+            filter: leaving ? `blur(${lk * 10}px)` : undefined }}>
+            {ph.map((w, j) => {
+              const k = spring({ frame: f - Math.round(w.t * fps) + 2, fps, config: { damping: 15, stiffness: 170, mass: 0.6 } });
+              const said = t >= w.t - 0.06;
+              return (
+                <span key={j} style={{ display: "inline-block", fontFamily: BODY, fontWeight: 900, fontSize: w.accent ? fs * 1.12 : fs, lineHeight: 1.05,
+                  color: w.accent ? accent : "#fff", textTransform: "uppercase", letterSpacing: "-0.01em",
+                  opacity: said ? interpolate(k, [0, 0.4], [0, 1], clamp) : 0.0, filter: `blur(${interpolate(k, [0, 1], [12, 0])}px)`,
+                  translate: `0 ${interpolate(k, [0, 1], [fs * 0.45, 0])}px`, textShadow: w.accent ? `0 0 30px ${accent}66` : "0 6px 24px rgba(0,0,0,0.5)" }}>
+                  {w.text.replace(/[.,!?…:;]+$/, "")}
+                </span>
+              );
+            })}
+          </div>
+        );
+      })}
+    </AbsoluteFill>
+  );
+};
+
+// ------------------------------------------------------------------ тёплый / холодный кадр: цветокоррекция всего видео + атмосфера
+export const MoodGrade: React.FC<{ kind: "warm" | "cold"; durF: number }> = ({ kind, durF }) => {
+  const f = useCurrentFrame();
+  const { fps, width, height } = useVideoConfig();
+  const k = interpolate(f, [0, 6, durF - 6, durF], [0, 1, 1, 0], { ...clamp, easing: Easing.inOut(Easing.cubic) });
+  const t = f / fps;
+  const warm = kind === "warm";
+  return (
+    <AbsoluteFill style={{ pointerEvents: "none" }}>
+      {/* цветокоррекция того, что под слоем (видео) */}
+      <AbsoluteFill style={{ backdropFilter: warm
+        ? `sepia(${0.35 * k}) saturate(${1 + 0.45 * k}) contrast(${1 + 0.08 * k}) brightness(${1 + 0.06 * k})`
+        : `saturate(${1 - 0.45 * k}) contrast(${1 + 0.18 * k}) brightness(${1 - 0.04 * k})` } as React.CSSProperties} />
+      <AbsoluteFill style={{ background: warm ? "#ff8a2a" : "#3d8bff", mixBlendMode: "soft-light", opacity: 0.75 * k }} />
+      <AbsoluteFill style={{ background: warm ? "#ffb15e" : "#7fb6ff", mixBlendMode: "color", opacity: 0.18 * k }} />
+      {warm ? (
+        <>
+          {/* солнечный блик сверху справа и тёплая виньетка */}
+          <AbsoluteFill style={{ background: `radial-gradient(circle at ${82 - t * 3}% 8%, rgba(255,214,140,${0.75 * k}) 0%, rgba(255,150,60,${0.3 * k}) 18%, transparent 45%)`, mixBlendMode: "screen" }} />
+          <AbsoluteFill style={{ background: `radial-gradient(ellipse at 50% 50%, transparent 55%, rgba(120,40,0,${0.45 * k}) 100%)` }} />
+          <svg width={width} height={height} style={{ position: "absolute", inset: 0, opacity: k }}>
+            {new Array(22).fill(0).map((_, i) => {
+              const x = (rnd(i) * width + Math.sin(t + i) * 20), y = ((rnd(i + 30) * height - t * (25 + rnd(i) * 30)) % height + height) % height;
+              return <circle key={i} cx={x} cy={y} r={2 + rnd(i + 5) * 3} fill="#ffd27a" opacity={0.35 + rnd(i + 8) * 0.4} />;
+            })}
+          </svg>
+        </>
+      ) : (
+        <>
+          {/* иней по краям, холодная виньетка, снег */}
+          <AbsoluteFill style={{ background: `radial-gradient(ellipse at 50% 50%, transparent 50%, rgba(190,225,255,${0.55 * k}) 92%, rgba(235,248,255,${0.8 * k}) 100%)` }} />
+          <svg width={width} height={height} style={{ position: "absolute", inset: 0, opacity: k }}>
+            <filter id="frost"><feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves={3} seed={4} /><feColorMatrix values="0 0 0 0 0.85  0 0 0 0 0.94  0 0 0 0 1  0 0 0 1.6 -0.75" /></filter>
+            <mask id="edges"><rect width={width} height={height} fill="url(#eg)" /><radialGradient id="eg" cx="50%" cy="50%" r="70%"><stop offset="55%" stopColor="#000" /><stop offset="100%" stopColor="#fff" /></radialGradient></mask>
+            <rect width={width} height={height} filter="url(#frost)" mask="url(#edges)" opacity={0.9} />
+            {new Array(60).fill(0).map((_, i) => {
+              const x = (rnd(i) * width + Math.sin(t * 1.3 + i) * 30), y = ((rnd(i + 40) * height + t * (120 + rnd(i + 2) * 160)) % height);
+              return <circle key={i} cx={x} cy={y} r={2 + rnd(i + 6) * 4} fill="#fff" opacity={0.55 + rnd(i + 9) * 0.4} />;
+            })}
+          </svg>
+        </>
+      )}
+    </AbsoluteFill>
+  );
+};

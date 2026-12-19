@@ -472,6 +472,10 @@ def build_props(name, preview=False):
         x = dict(ins); x["start"] = at(ins["at"]); x["duration"] = float(ins.get("duration", 2.5))
         if x.get("type") == "checks":   # пункты всплывают на своих словах: время относительно начала карточки
             x["items"] = [{"text": it["text"], "ok": bool(it.get("ok", True)), "t": max(0.0, at(it.get("at", ins["at"])) - x["start"])} for it in x.get("items", [])]
+        if x.get("type") == "scene":    # уход на моушн-фон: слова речи в промежутке, время относительно начала
+            acc = set(x.get("accentWords", []))
+            x["words"] = [{"text": words[k]["text"], "t": words[k]["start"] - x["start"], "e": words[k]["end"] - x["start"], "accent": (k in hl) or (k in acc)}
+                          for k in range(len(words)) if x["start"] - 0.05 <= words[k]["start"] < x["start"] + x["duration"] - 0.1]
         if x.get("type") == "icons":    # карточки-иконки: появление на слове at, отметка ✓/✗ на слове mark
             x["items"] = [{"emoji": it["emoji"], "label": it.get("label", ""), "t": max(0.0, at(it["at"]) - x["start"]),
                            **({"ok": bool(it["ok"]), "tm": max(0.0, at(it.get("mark", it["at"])) - x["start"]) + (0 if "mark" in it else 0.35)} if "ok" in it else {})}
@@ -497,9 +501,10 @@ def build_props(name, preview=False):
     if cr.get("sfx", {}).get("auto", True):
         if cr.get("title", {}).get("text"): sfx.append({"t": 0.05, "name": "whoosh", "vol": 0.55})
         for x in inserts:
-            nm = {"image": "whoosh", "text": "pop", "number": "riser_short", "list": "pop", "emoji": "pop_high"}.get(x.get("type"), "swipe")
+            if x.get("type") in ("mood", "scene", "icons", "checks", "cta"): nm = None
+            else: nm = {"image": "whoosh", "text": "pop", "number": "riser_short", "list": "pop", "emoji": "pop_high"}.get(x.get("type"), "swipe")
             if nm == "riser_short": nm = "swipe"
-            sfx.append({"t": max(0, x["start"] - (0.15 if nm == "whoosh" else 0)), "name": nm, "vol": 0.5})
+            if nm: sfx.append({"t": max(0, x["start"] - (0.15 if nm == "whoosh" else 0)), "name": nm, "vol": 0.5})
             if x.get("type") == "list":
                 for j in range(1, len(x.get("items", []))): sfx.append({"t": x["start"] + 0.45 * j, "name": "pop_high", "vol": 0.35})
             if x.get("type") == "number": sfx.append({"t": x["start"] + 1.0, "name": "ding", "vol": 0.3})
@@ -509,6 +514,8 @@ def build_props(name, preview=False):
                 for it in x["items"]:
                     sfx.append({"t": x["start"] + it["t"], "name": "pop", "vol": 0.3})
                     if "tm" in it: sfx.append({"t": x["start"] + it["tm"], "name": "pop_high" if it["ok"] else "pop_low", "vol": 0.3})
+            if x.get("type") == "scene": sfx += [{"t": max(0, x["start"] - 0.12), "name": "whoosh", "vol": 0.45}, {"t": x["start"] + x["duration"] - 0.25, "name": "whoosh_down", "vol": 0.35}]
+            if x.get("type") == "mood": sfx.append({"t": x["start"], "name": "whoosh" if x.get("kind") == "warm" else "sparkle", "vol": 0.3})
             if x.get("type") == "cta": sfx.append({"t": x["start"] + 0.27, "name": "ding", "vol": 0.3})
         last = -9
         for p in cap_pages:
