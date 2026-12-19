@@ -3,6 +3,8 @@
 set -e
 cd "$(dirname "$0")"
 pip install -q faster-whisper numpy soundfile pillow opencv-python-headless onnxruntime pyworld piper-tts librosa
+# 3D (Blender как модуль Python, ~430 МБ) — нужен только для pipeline/block3d.py
+python3 -c "import bpy" 2>/dev/null || pip install -q bpy
 (cd remotion && npm install --silent)
 mkdir -p input output work assets/sfx remotion/public/jobs remotion/public/fonts
 [ -f assets/sfx/pop.wav ] || python3 pipeline/sfx.py

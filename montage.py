@@ -477,6 +477,10 @@ def build_props(name, preview=False):
             x["words"] = [{"text": words[k]["text"], "t": words[k]["start"] - x["start"], "e": words[k]["end"] - x["start"], "accent": (k in hl) or (k in acc)}
                           for k in range(len(words)) if x["start"] - 0.05 <= words[k]["start"] < x["start"] + x["duration"] - 0.1]
             x["visuals"] = [{"t": max(0.0, at(v["at"]) - x["start"] - 0.1), "kind": v["kind"]} for v in x.get("visuals", [])]
+            for v in x["visuals"]:   # готовый 3D-рендер блока (pipeline/block3d.py → fx/block3d): кадры + точки искр/плит
+                mp = os.path.join(REMOTION, "public", "jobs", name, "fx", "block3d", "meta.json")
+                if v["kind"] == "block" and os.path.exists(mp):
+                    v["seq"] = json.load(open(mp))
         if x.get("type") == "icons":    # карточки-иконки: появление на слове at, отметка ✓/✗ на слове mark
             x["items"] = [{"emoji": it["emoji"], "label": it.get("label", ""), "t": max(0.0, at(it["at"]) - x["start"]),
                            **({"ok": bool(it["ok"]), "tm": max(0.0, at(it.get("mark", it["at"])) - x["start"]) + (0 if "mark" in it else 0.35)} if "ok" in it else {})}
@@ -516,6 +520,12 @@ def build_props(name, preview=False):
                     sfx.append({"t": x["start"] + it["t"], "name": "pop", "vol": 0.3})
                     if "tm" in it: sfx.append({"t": x["start"] + it["tm"], "name": "pop_high" if it["ok"] else "pop_low", "vol": 0.3})
             if x.get("type") == "scene": sfx += [{"t": max(0, x["start"] - 0.12), "name": "whoosh", "vol": 0.45}, {"t": x["start"] + x["duration"] - 0.25, "name": "whoosh_down", "vol": 0.35}]
+            for v in (x.get("visuals") or []) if x.get("type") == "scene" else []:
+                if v.get("seq"):   # 3D-блок: удар о пол, пила на распиле, взмах при раскрытии плит
+                    q = v["seq"]; t0 = x["start"] + v["t"]; fr = 30.0
+                    sfx += [{"t": t0 + q["land"] / fr - 0.02, "name": "thud", "vol": 0.55},
+                            {"t": t0 + q["cut"][0] / fr, "name": "saw", "vol": 0.32},
+                            {"t": t0 + q["open"][0] / fr, "name": "whoosh", "vol": 0.3}]
             if x.get("type") == "mood": sfx.append({"t": x["start"], "name": "whoosh" if x.get("kind") == "warm" else "sparkle", "vol": 0.3})
             if x.get("type") == "cta": sfx.append({"t": x["start"] + 0.27, "name": "ding", "vol": 0.3})
         last = -9

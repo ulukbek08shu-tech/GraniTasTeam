@@ -1,6 +1,6 @@
 import React from "react";
 import { AbsoluteFill, Easing, interpolate, OffthreadVideo, spring, staticFile, useCurrentFrame, useVideoConfig } from "remotion";
-import { NatureVisual, SlabsVisual, BlockCutVisual } from "./StoneFx";
+import { NatureVisual, SlabsVisual, BlockCutVisual, type BlockSeq } from "./StoneFx";
 
 // Эффекты для экспертных роликов:
 //  checks — «стеклянная» карточка свойств: заголовок + счётчик (1/4) + пункты ✓/✗, каждый всплывает на своём слове
@@ -149,7 +149,7 @@ export const IconCards: React.FC<{ items: IconItem[]; durF: number; side?: "left
 // ------------------------------------------------------------------ уход на моушн-фон: видео закрывается, голос идёт, слова набираются крупно
 export type SceneWord = { text: string; t: number; e: number; accent?: boolean };
 const rnd = (s: number) => { const x = Math.sin(s * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
-export type SceneVisual = { t: number; kind: "nature" | "slabs" | "block" };
+export type SceneVisual = { t: number; kind: "nature" | "slabs" | "block"; seq?: BlockSeq };
 export const TextScene: React.FC<{ words: SceneWord[]; durF: number; label?: string; accent?: string; visuals?: SceneVisual[]; dir?: string }> = ({ words, durF, label, accent = "#E9C46A", visuals = [], dir = "" }) => {
   const f = useCurrentFrame();
   const { fps, width, height } = useVideoConfig();
@@ -191,7 +191,7 @@ export const TextScene: React.FC<{ words: SceneWord[]; durF: number; label?: str
         const lf = f - v0;
         return (
           <AbsoluteFill key={i} style={{ opacity: op }}>
-            {v.kind === "nature" ? <NatureVisual f={lf} src={`${dir}/nature.mp4`} /> : v.kind === "slabs" ? <SlabsVisual f={lf} dir={dir} /> : <BlockCutVisual f={lf} dir={dir} />}
+            {v.kind === "nature" ? <NatureVisual f={lf} src={`${dir}/nature.mp4`} /> : v.kind === "slabs" ? <SlabsVisual f={lf} dir={dir} /> : <BlockCutVisual f={lf} dir={dir} seq={v.seq} />}
           </AbsoluteFill>
         );
       })}
