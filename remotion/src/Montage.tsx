@@ -413,7 +413,7 @@ const InsertView: React.FC<{ ins: Insert; p: MontageProps; durF: number }> = ({ 
     case "emoji": return <EmojiInsert ins={ins} durF={durF} />;
     case "checks": return <ChecksCard title={ins.title ?? ""} counter={ins.counter} items={(ins.items ?? []) as CheckItem[]} durF={durF} side={ins.side} y={ins.y} accent={ins.color} />;
     case "compare": return <CompareSlider a={`${p.jobDir}/${ins.a}`} b={`${p.jobDir}/${ins.b}`} aIn={ins.aIn} bIn={ins.bIn} labelA={ins.labelA ?? ""} labelB={ins.labelB ?? ""} durF={durF} />;
-    case "scene": return <TextScene words={ins.words ?? []} durF={durF} label={ins.label} accent={ins.accent} />;
+    case "scene": return <TextScene words={ins.words ?? []} durF={durF} label={ins.label} accent={ins.accent} visuals={(ins as any).visuals ?? []} dir={`${p.jobDir}/fx`} />;
     case "mood": return <MoodGrade kind={ins.kind ?? "warm"} durF={durF} />;
     case "icons": return <IconCards items={(ins.items ?? []) as IconItem[]} durF={durF} side={ins.side} y={ins.y} />;
     case "cta": return <CtaCard title={ins.title ?? ""} sub={ins.sub} button={ins.text ?? "Написать в WhatsApp"} durF={durF} y={ins.y} />;

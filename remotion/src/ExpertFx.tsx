@@ -1,5 +1,6 @@
 import React from "react";
 import { AbsoluteFill, Easing, interpolate, OffthreadVideo, spring, staticFile, useCurrentFrame, useVideoConfig } from "remotion";
+import { NatureVisual, SlabsVisual, BlockCutVisual } from "./StoneFx";
 
 // Эффекты для экспертных роликов:
 //  checks — «стеклянная» карточка свойств: заголовок + счётчик (1/4) + пункты ✓/✗, каждый всплывает на своём слове
@@ -148,7 +149,8 @@ export const IconCards: React.FC<{ items: IconItem[]; durF: number; side?: "left
 // ------------------------------------------------------------------ уход на моушн-фон: видео закрывается, голос идёт, слова набираются крупно
 export type SceneWord = { text: string; t: number; e: number; accent?: boolean };
 const rnd = (s: number) => { const x = Math.sin(s * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
-export const TextScene: React.FC<{ words: SceneWord[]; durF: number; label?: string; accent?: string }> = ({ words, durF, label, accent = "#E9C46A" }) => {
+export type SceneVisual = { t: number; kind: "nature" | "slabs" | "block" };
+export const TextScene: React.FC<{ words: SceneWord[]; durF: number; label?: string; accent?: string; visuals?: SceneVisual[]; dir?: string }> = ({ words, durF, label, accent = "#E9C46A", visuals = [], dir = "" }) => {
   const f = useCurrentFrame();
   const { fps, width, height } = useVideoConfig();
   const t = f / fps;
@@ -161,7 +163,9 @@ export const TextScene: React.FC<{ words: SceneWord[]; durF: number; label?: str
   words.forEach((w) => { cur.push(w); if (/[.,!?…:;—]$/.test(w.text)) { phrases.push(cur); cur = []; } });
   if (cur.length) phrases.push(cur);
   const pi = Math.max(0, phrases.findIndex((p, i) => t >= p[0].t - 0.05 && (i === phrases.length - 1 || t < phrases[i + 1][0].t - 0.05)));
-  const fs = width * 0.092;
+  const hasVis = visuals.length > 0;
+  const fs = width * (hasVis ? 0.074 : 0.092);
+  const textTop = hasVis ? 0.1 : 0.38;
   const glowX = 0.5 + 0.28 * Math.sin(t * 0.7), glowY = 0.42 + 0.12 * Math.cos(t * 0.5);
   return (
     <AbsoluteFill style={{ clipPath: `circle(${R}px at 50% 50%)` }}>
@@ -180,7 +184,18 @@ export const TextScene: React.FC<{ words: SceneWord[]; durF: number; label?: str
           return <circle key={i} cx={x} cy={y} r={1.5 + rnd(i + 3) * 2.5} fill="#fff" opacity={0.08 + rnd(i + 7) * 0.18} />;
         })}
       </svg>
-      {label ? (
+      {visuals.map((v, i) => {
+        const v0 = Math.round(v.t * fps), v1 = i + 1 < visuals.length ? Math.round(visuals[i + 1].t * fps) : durF;
+        if (f < v0 - 1 || f > v1 + 6) return null;
+        const op = interpolate(f, [v0, v0 + 6, v1, v1 + 6], [0, 1, 1, 0], clamp);
+        const lf = f - v0;
+        return (
+          <AbsoluteFill key={i} style={{ opacity: op }}>
+            {v.kind === "nature" ? <NatureVisual f={lf} src={`${dir}/nature.mp4`} /> : v.kind === "slabs" ? <SlabsVisual f={lf} dir={dir} /> : <BlockCutVisual f={lf} dir={dir} />}
+          </AbsoluteFill>
+        );
+      })}
+      {label && !hasVis ? (
         <div style={{ position: "absolute", top: height * 0.3, width: "100%", display: "flex", justifyContent: "center", gap: 12, alignItems: "center",
           opacity: interpolate(f, [6, 14], [0, 1], clamp) }}>
           <div style={{ width: 14, height: 14, borderRadius: 999, background: accent, boxShadow: `0 0 14px ${accent}` }} />
@@ -195,7 +210,7 @@ export const TextScene: React.FC<{ words: SceneWord[]; durF: number; label?: str
         const lk = leaving ? interpolate(t, [phrases[pi][0].t - 0.05, phrases[pi][0].t + 0.2], [0, 1], clamp) : 0;
         if (!vis && !leaving) return null;
         return (
-          <div key={i} style={{ position: "absolute", top: height * 0.38, left: width * 0.07, width: width * 0.86, display: "flex", flexWrap: "wrap",
+          <div key={i} style={{ position: "absolute", top: height * textTop, left: width * 0.07, width: width * 0.86, display: "flex", flexWrap: "wrap",
             justifyContent: "center", columnGap: fs * 0.28, rowGap: fs * 0.08, opacity: leaving ? 1 - lk : 1, translate: `0 ${-lk * fs * 1.2}px`,
             filter: leaving ? `blur(${lk * 10}px)` : undefined }}>
             {ph.map((w, j) => {

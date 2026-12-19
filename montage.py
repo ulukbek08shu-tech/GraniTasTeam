@@ -476,6 +476,7 @@ def build_props(name, preview=False):
             acc = set(x.get("accentWords", []))
             x["words"] = [{"text": words[k]["text"], "t": words[k]["start"] - x["start"], "e": words[k]["end"] - x["start"], "accent": (k in hl) or (k in acc)}
                           for k in range(len(words)) if x["start"] - 0.05 <= words[k]["start"] < x["start"] + x["duration"] - 0.1]
+            x["visuals"] = [{"t": max(0.0, at(v["at"]) - x["start"] - 0.1), "kind": v["kind"]} for v in x.get("visuals", [])]
         if x.get("type") == "icons":    # карточки-иконки: появление на слове at, отметка ✓/✗ на слове mark
             x["items"] = [{"emoji": it["emoji"], "label": it.get("label", ""), "t": max(0.0, at(it["at"]) - x["start"]),
                            **({"ok": bool(it["ok"]), "tm": max(0.0, at(it.get("mark", it["at"])) - x["start"]) + (0 if "mark" in it else 0.35)} if "ok" in it else {})}
