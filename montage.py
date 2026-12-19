@@ -523,8 +523,8 @@ def build_props(name, preview=False):
             for v in (x.get("visuals") or []) if x.get("type") == "scene" else []:
                 if v.get("seq"):   # 3D-блок: удар о пол, пила на распиле, взмах при раскрытии плит
                     q = v["seq"]; t0 = x["start"] + v["t"]; fr = 30.0
-                    sfx += [{"t": t0 + q["land"] / fr - 0.02, "name": "thud", "vol": 0.55},
-                            {"t": t0 + q["cut"][0] / fr, "name": "saw", "vol": 0.32},
+                    sfx += [{"t": t0 + q["land"] / fr - 0.02, "name": "thud", "vol": 0.42},
+                            {"t": t0 + q["cut"][0] / fr, "name": "saw", "vol": 0.15},
                             {"t": t0 + q["open"][0] / fr, "name": "whoosh", "vol": 0.3}]
             if x.get("type") == "mood": sfx.append({"t": x["start"], "name": "whoosh" if x.get("kind") == "warm" else "sparkle", "vol": 0.3})
             if x.get("type") == "cta": sfx.append({"t": x["start"] + 0.27, "name": "ding", "vol": 0.3})

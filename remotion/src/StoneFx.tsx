@@ -156,14 +156,15 @@ const BlockRenderVisual: React.FC<{ f: number; dir: string; seq: BlockSeq }> = (
       background: "radial-gradient(circle, rgba(255,240,200,0.95) 0%, rgba(255,170,60,0.55) 22%, rgba(255,120,30,0.18) 50%, transparent 72%)", mixBlendMode: "screen" }} />);
   });
   // пыль при приземлении
-  const dust = f >= seq.land && f < seq.land + 22 ? new Array(12).fill(0).map((_, i) => {
-    const k = (f - seq.land) / 22, side = i % 2 ? 1 : -1;
-    const x = cx + side * (W * 0.12 + rnd(i + 4) * W * 0.06 + k * W * (0.1 + rnd(i) * 0.18));
-    const r = 30 + k * (90 + rnd(i + 2) * 80);
-    return <div key={i} style={{ position: "absolute", left: x - r, top: floorY - r * 0.6 - k * 30 * rnd(i + 9), width: r * 2, height: r * 1.2, borderRadius: "50%",
-      background: "radial-gradient(ellipse, rgba(200,195,185,0.32), transparent 70%)", opacity: (1 - k) * 0.9, filter: "blur(8px)" }} />;
+  const dust = f >= seq.land && f < seq.land + 14 ? new Array(10).fill(0).map((_, i) => {
+    const k = (f - seq.land) / 14, side = i % 2 ? 1 : -1;
+    const x = cx + side * (W * 0.15 + rnd(i + 4) * W * 0.04 + k * W * (0.05 + rnd(i) * 0.1));
+    const r = 18 + k * (50 + rnd(i + 2) * 40);
+    return <div key={i} style={{ position: "absolute", left: x - r, top: floorY - r * 0.7 - k * 60 * rnd(i + 9), width: r * 2, height: r * 1.3, borderRadius: "50%",
+      background: "radial-gradient(ellipse, rgba(200,195,185,0.22), transparent 70%)", opacity: (1 - k) * (1 - k) * 0.6, filter: "blur(6px)" }} />;
   }) : null;
   const lab0 = seq.open[1] - 8;
+  const labY = Y(Math.max(...seq.slabs[seq.frames - 1].map((p) => p[2]))) + 26;   // подписи на одной линии
   const fade = { WebkitMaskImage: "linear-gradient(to bottom, transparent 0%, #000 13%, #000 100%)", maskImage: "linear-gradient(to bottom, transparent 0%, #000 13%, #000 100%)" };
   return (
     <AbsoluteFill>
@@ -178,12 +179,12 @@ const BlockRenderVisual: React.FC<{ f: number; dir: string; seq: BlockSeq }> = (
       <svg width={W} height={H} style={{ position: "absolute", inset: 0, filter: "drop-shadow(0 0 5px rgba(255,160,50,0.9))" }}>{streaks}</svg>
       {f >= lab0 ? sl.map((p, i) => {
         const k = interpolate(f, [lab0 + i * 3, lab0 + i * 3 + 8], [0, 1], { ...clamp, easing: Easing.out(Easing.cubic) });
-        return <div key={i} style={{ position: "absolute", left: X(p[0]) - 120, top: Y(p[2]) + 26 + (1 - k) * 20, width: 240, textAlign: "center", opacity: k,
+        return <div key={i} style={{ position: "absolute", left: X(p[0]) - 120, top: labY + (1 - k) * 20, width: 240, textAlign: "center", opacity: k,
           fontFamily: "'Unbounded', MontageInter, sans-serif", fontWeight: 700, fontSize: 30, letterSpacing: "0.12em", color: "rgba(255,255,255,0.88)" }}>ПЛИТА {i + 1}</div>;
       }) : null}
       {f >= lab0 + 6 ? sl.slice(0, -1).map((p, i) => {
         const q = sl[i + 1], k = spring({ frame: f - lab0 - 6 - i * 4, fps, config: { damping: 11, stiffness: 160 } });
-        return <div key={`ne${i}`} style={{ position: "absolute", left: (X(p[0]) + X(q[0])) / 2 - 40, top: (Y(p[2]) + Y(q[2])) / 2 + 6, width: 80, textAlign: "center",
+        return <div key={`ne${i}`} style={{ position: "absolute", left: (X(p[0]) + X(q[0])) / 2 - 40, top: labY - 18, width: 80, textAlign: "center",
           fontFamily: "'Unbounded', MontageInter, sans-serif", fontWeight: 800, fontSize: 56, color: "#E9C46A", textShadow: "0 0 18px rgba(233,196,106,0.7)",
           transform: `scale(${k})` }}>≠</div>;
       }) : null}
