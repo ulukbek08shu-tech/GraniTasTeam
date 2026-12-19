@@ -463,8 +463,16 @@ def build_props(name, preview=False):
         if isinstance(v, str) and v.startswith("w"): return words[int(v[1:])]["start"]
         return float(v)
     inserts = []
+    # плашки, поверх которых субтитры не нужны (финальная кнопка): убираем страницы субтитров в их промежутке
     for ins in cr.get("inserts", []):
-        x = dict(ins); x["start"] = at(ins["at"]); x["duration"] = float(ins.get("duration", 2.5)); inserts.append(x)
+        if ins.get("hideCaptions"):
+            h0 = at(ins["at"]); h1 = h0 + float(ins.get("duration", 2.5))
+            cap_pages[:] = [pg for pg in cap_pages if pg["end"] <= h0 + 0.05 or pg["start"] >= h1]
+    for ins in cr.get("inserts", []):
+        x = dict(ins); x["start"] = at(ins["at"]); x["duration"] = float(ins.get("duration", 2.5))
+        if x.get("type") == "checks":   # пункты всплывают на своих словах: время относительно начала карточки
+            x["items"] = [{"text": it["text"], "ok": bool(it.get("ok", True)), "t": max(0.0, at(it.get("at", ins["at"])) - x["start"])} for it in x.get("items", [])]
+        inserts.append(x)
     # B-roll (процесс) с переходами
     broll = []
     if cr.get("broll"):
@@ -491,6 +499,9 @@ def build_props(name, preview=False):
             if x.get("type") == "list":
                 for j in range(1, len(x.get("items", []))): sfx.append({"t": x["start"] + 0.45 * j, "name": "pop_high", "vol": 0.35})
             if x.get("type") == "number": sfx.append({"t": x["start"] + 1.0, "name": "ding", "vol": 0.3})
+            if x.get("type") == "checks":
+                for it in x["items"]: sfx.append({"t": x["start"] + it["t"], "name": "pop_high" if it["ok"] else "pop_low", "vol": 0.32})
+            if x.get("type") == "cta": sfx.append({"t": x["start"] + 0.27, "name": "ding", "vol": 0.3})
         last = -9
         for p in cap_pages:
             for w in p["words"]:

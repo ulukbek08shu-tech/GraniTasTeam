@@ -8,16 +8,18 @@ import { OffthreadVideo } from "remotion";
 import { SceneCaptions, SceneData, sceneFontFaces, POSTER_HEAD, POSTER_SMALL, POSTER_SERIF } from "./SceneCaptions";
 import { fitText } from "@remotion/layout-utils";
 import { BrollLayer, BrollItem } from "./Broll";
+import { ChecksCard, CtaCard, CheckItem, CompareSlider } from "./ExpertFx";
 
 // ------------------------------------------------------------------ types
 type Word = { text: string; start: number; end: number; hl: boolean };
 type Page = { start: number; end: number; words: Word[] };
 type Insert = {
-  type: "image" | "text" | "number" | "list" | "emoji";
+  type: "image" | "text" | "number" | "list" | "emoji" | "checks" | "cta" | "compare";
   start: number; duration: number;
   src?: string; layout?: "full" | "top" | "pip"; caption?: string;
   text?: string; sub?: string; value?: string; prefix?: string; suffix?: string; label?: string;
-  title?: string; items?: string[]; emoji?: string; color?: string;
+  title?: string; items?: any[]; emoji?: string; color?: string;
+  counter?: string; side?: "left" | "right"; y?: number; button?: string; a?: string; b?: string; aIn?: number; bIn?: number; labelA?: string; labelB?: string;
 };
 export type MontageProps = {
   video: string; fps: number; width: number; height: number; durationInFrames: number; srcW: number; srcH: number;
@@ -374,6 +376,9 @@ const InsertView: React.FC<{ ins: Insert; p: MontageProps; durF: number }> = ({ 
     case "number": return <NumberInsert ins={ins} durF={durF} />;
     case "list": return <ListInsert ins={ins} durF={durF} />;
     case "emoji": return <EmojiInsert ins={ins} durF={durF} />;
+    case "checks": return <ChecksCard title={ins.title ?? ""} counter={ins.counter} items={(ins.items ?? []) as CheckItem[]} durF={durF} side={ins.side} y={ins.y} accent={ins.color} />;
+    case "compare": return <CompareSlider a={`${p.jobDir}/${ins.a}`} b={`${p.jobDir}/${ins.b}`} aIn={ins.aIn} bIn={ins.bIn} labelA={ins.labelA ?? ""} labelB={ins.labelB ?? ""} durF={durF} />;
+    case "cta": return <CtaCard title={ins.title ?? ""} sub={ins.sub} button={ins.text ?? "Написать в WhatsApp"} durF={durF} y={ins.y} />;
     default: return null;
   }
 };
