@@ -15,7 +15,7 @@ export const ChecksCard: React.FC<{ title: string; counter?: string; items: Chec
   const { fps, width, height } = useVideoConfig();
   const inK = spring({ frame: f, fps, config: { damping: 16, stiffness: 160 } });
   const outK = interpolate(f, [durF - 9, durF], [0, 1], { ...clamp, easing: Easing.in(Easing.cubic) });
-  const W = width * 0.41;
+  const W = width * 0.42;
   const dx = (side === "left" ? -1 : 1) * (1 - inK + outK) * (W + 60);
   return (
     <div style={{
@@ -25,7 +25,7 @@ export const ChecksCard: React.FC<{ title: string; counter?: string; items: Chec
     } as React.CSSProperties}>
       <div style={{ display: "flex", alignItems: "center", gap: 14, marginBottom: 14 }}>
         {counter ? <div style={{ fontFamily: WIDE, fontWeight: 700, fontSize: 24, color: "#111", background: accent, borderRadius: 999, padding: "5px 14px" }}>{counter}</div> : null}
-        <div style={{ fontFamily: WIDE, fontWeight: 700, fontSize: 34, color: accent, letterSpacing: "0.01em", lineHeight: 1 }}>{title}</div>
+        <div style={{ fontFamily: WIDE, fontWeight: 700, fontSize: 30, color: accent, letterSpacing: "0.01em", lineHeight: 1 }}>{title}</div>
       </div>
       {items.map((it, i) => {
         const s = spring({ frame: f - Math.round(it.t * fps), fps, config: { damping: 12, stiffness: 190, mass: 0.6 } });
@@ -105,5 +105,42 @@ export const CompareSlider: React.FC<{ a: string; b: string; aIn?: number; bIn?:
       </div>
       {lab(labelA, "l")}{lab(labelB, "r")}
     </AbsoluteFill>
+  );
+};
+
+// ------------------------------------------------------------------ карточки-иконки на слова: 🍷 🍶 🍋 всплывают по одной, потом на них ставится ✓/✗
+export type IconItem = { emoji: string; label: string; t: number; ok?: boolean | null; tm?: number };
+export const IconCards: React.FC<{ items: IconItem[]; durF: number; side?: "left" | "right"; y?: number }> = ({ items, durF, side = "right", y = 0.085 }) => {
+  const f = useCurrentFrame();
+  const { fps, width, height } = useVideoConfig();
+  const S = width * 0.13;
+  const outK = interpolate(f, [durF - 8, durF], [0, 1], { ...clamp, easing: Easing.in(Easing.cubic) });
+  return (
+    <div style={{ position: "absolute", top: height * y, [side]: width * 0.04, display: "flex", gap: 14, flexWrap: "wrap",
+      justifyContent: side === "right" ? "flex-end" : "flex-start", width: width * 0.45, opacity: 1 - outK } as React.CSSProperties}>
+      {items.map((it, i) => {
+        const k = spring({ frame: f - Math.round(it.t * fps), fps, config: { damping: 11, stiffness: 210, mass: 0.6 } });
+        const m = it.tm !== undefined ? spring({ frame: f - Math.round(it.tm * fps), fps, config: { damping: 10, stiffness: 260, mass: 0.5 } }) : 0;
+        const col = it.ok ? "#39D98A" : "#FF4D4D";
+        const shake = it.ok === false && m > 0 && m < 0.95 ? Math.sin(f * 2.4) * 6 * (1 - m) : 0;
+        return (
+          <div key={i} style={{ width: S, height: S * 1.12, borderRadius: S * 0.24, background: "rgba(255,255,255,0.94)", position: "relative",
+            display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", boxShadow: "0 12px 30px rgba(0,0,0,0.3)",
+            opacity: interpolate(k, [0, 0.3], [0, 1], clamp), scale: String(interpolate(k, [0, 1], [0.3, 1])), rotate: `${interpolate(k, [0, 1], [-14, 0]) + shake}deg`,
+            filter: it.ok === false && m > 0.5 ? "saturate(0.55)" : undefined }}>
+            <div style={{ fontSize: S * 0.52, lineHeight: 1, fontFamily: "'Noto Color Emoji', sans-serif" }}>{it.emoji}</div>
+            <div style={{ fontFamily: BODY, fontWeight: 800, fontSize: S * 0.16, color: "#1a1a1a", marginTop: S * 0.06, textAlign: "center", lineHeight: 1.05, padding: "0 6px" }}>{it.label}</div>
+            {it.ok !== undefined && it.ok !== null ? (
+              <div style={{ position: "absolute", top: -S * 0.14, right: -S * 0.14, width: S * 0.42, height: S * 0.42, borderRadius: 999, background: col,
+                display: "flex", alignItems: "center", justifyContent: "center", scale: String(m), boxShadow: `0 0 16px ${col}aa`, border: "4px solid #fff" }}>
+                <svg width={S * 0.24} height={S * 0.24} viewBox="0 0 26 26">{it.ok
+                  ? <path d="M5 13.5 L11 19 L21 7" stroke="#fff" strokeWidth={4.5} fill="none" strokeLinecap="round" strokeLinejoin="round" />
+                  : <path d="M7 7 L19 19 M19 7 L7 19" stroke="#fff" strokeWidth={4.5} fill="none" strokeLinecap="round" />}</svg>
+              </div>
+            ) : null}
+          </div>
+        );
+      })}
+    </div>
   );
 };

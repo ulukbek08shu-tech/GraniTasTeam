@@ -472,6 +472,10 @@ def build_props(name, preview=False):
         x = dict(ins); x["start"] = at(ins["at"]); x["duration"] = float(ins.get("duration", 2.5))
         if x.get("type") == "checks":   # пункты всплывают на своих словах: время относительно начала карточки
             x["items"] = [{"text": it["text"], "ok": bool(it.get("ok", True)), "t": max(0.0, at(it.get("at", ins["at"])) - x["start"])} for it in x.get("items", [])]
+        if x.get("type") == "icons":    # карточки-иконки: появление на слове at, отметка ✓/✗ на слове mark
+            x["items"] = [{"emoji": it["emoji"], "label": it.get("label", ""), "t": max(0.0, at(it["at"]) - x["start"]),
+                           **({"ok": bool(it["ok"]), "tm": max(0.0, at(it.get("mark", it["at"])) - x["start"]) + (0 if "mark" in it else 0.35)} if "ok" in it else {})}
+                          for it in x.get("items", [])]
         inserts.append(x)
     # B-roll (процесс) с переходами
     broll = []
@@ -501,6 +505,10 @@ def build_props(name, preview=False):
             if x.get("type") == "number": sfx.append({"t": x["start"] + 1.0, "name": "ding", "vol": 0.3})
             if x.get("type") == "checks":
                 for it in x["items"]: sfx.append({"t": x["start"] + it["t"], "name": "pop_high" if it["ok"] else "pop_low", "vol": 0.32})
+            if x.get("type") == "icons":
+                for it in x["items"]:
+                    sfx.append({"t": x["start"] + it["t"], "name": "pop", "vol": 0.3})
+                    if "tm" in it: sfx.append({"t": x["start"] + it["tm"], "name": "pop_high" if it["ok"] else "pop_low", "vol": 0.3})
             if x.get("type") == "cta": sfx.append({"t": x["start"] + 0.27, "name": "ding", "vol": 0.3})
         last = -9
         for p in cap_pages:

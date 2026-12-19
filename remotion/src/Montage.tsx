@@ -8,13 +8,13 @@ import { OffthreadVideo } from "remotion";
 import { SceneCaptions, SceneData, sceneFontFaces, POSTER_HEAD, POSTER_SMALL, POSTER_SERIF } from "./SceneCaptions";
 import { fitText } from "@remotion/layout-utils";
 import { BrollLayer, BrollItem } from "./Broll";
-import { ChecksCard, CtaCard, CheckItem, CompareSlider } from "./ExpertFx";
+import { ChecksCard, CtaCard, CheckItem, CompareSlider, IconCards, IconItem } from "./ExpertFx";
 
 // ------------------------------------------------------------------ types
 type Word = { text: string; start: number; end: number; hl: boolean };
 type Page = { start: number; end: number; words: Word[] };
 type Insert = {
-  type: "image" | "text" | "number" | "list" | "emoji" | "checks" | "cta" | "compare";
+  type: "image" | "text" | "number" | "list" | "emoji" | "checks" | "cta" | "compare" | "icons";
   start: number; duration: number;
   src?: string; layout?: "full" | "top" | "pip"; caption?: string;
   text?: string; sub?: string; value?: string; prefix?: string; suffix?: string; label?: string;
@@ -87,6 +87,40 @@ const useCamera = (p: MontageProps) => {
 };
 
 // ------------------------------------------------------------------ captions
+// плашка-субтитр (образец «паспорт стиля»): спокойные строчные слова, звучащее слово — на белой плашке чёрным
+const PillCaptions: React.FC<{ page: Page; position: number }> = ({ page, position }) => {
+  const frame = useCurrentFrame();
+  const { fps, width } = useVideoConfig();
+  const t = frame / fps;
+  const fs = width * 0.058;
+  const inF = Math.round(page.start * fps);
+  return (
+    <AbsoluteFill style={{ pointerEvents: "none" }}>
+      <div style={{
+        position: "absolute", top: `${position * 100}%`, left: "8%", width: "84%",
+        display: "flex", flexWrap: "wrap", justifyContent: "center", alignItems: "center", columnGap: fs * 0.1, rowGap: fs * 0.12,
+        opacity: interpolate(frame, [inF - 2, inF + 3], [0, 1], clamp),
+        translate: `0 calc(-50% + ${interpolate(frame, [inF - 2, inF + 5], [fs * 0.35, 0], { ...clamp, easing: ease })}px)`,
+      }}>
+        {page.words.map((w, i) => {
+          const active = t >= w.start - 0.03 && t < w.end + 0.08;
+          const k = spring({ frame: frame - Math.round(w.start * fps) + 1, fps, config: { damping: 16, stiffness: 320, mass: 0.5 } });
+          return (
+            <span key={i} style={{
+              display: "inline-block", whiteSpace: "nowrap", fontFamily: FONT, fontWeight: 800, fontSize: fs, lineHeight: 1.15,
+              color: active ? "#111" : "#fff", padding: `${fs * 0.04}px ${fs * 0.2}px`, borderRadius: fs * 0.22,
+              background: active ? "#fff" : "rgba(255,255,255,0)",
+              scale: active ? String(interpolate(k, [0, 1], [0.92, 1])) : "1",
+              textShadow: active ? "none" : "0 2px 10px rgba(0,0,0,0.65), 0 0 2px rgba(0,0,0,0.5)",
+              boxShadow: active ? "0 8px 24px rgba(0,0,0,0.25)" : "none",
+            }}>{w.text.toLowerCase()}</span>
+          );
+        })}
+      </div>
+    </AbsoluteFill>
+  );
+};
+
 const Captions: React.FC<{ p: MontageProps }> = ({ p }) => {
   const frame = useCurrentFrame();
   const { fps, width, height } = useVideoConfig();
@@ -95,6 +129,7 @@ const Captions: React.FC<{ p: MontageProps }> = ({ p }) => {
   if (!c.enabled) return null;
   const page = c.pages.find((pg) => t >= pg.start - 0.02 && t < pg.end + 0.02);
   if (!page) return null;
+  if (c.theme === "pill") return <PillCaptions page={page} position={c.position} />;
   const vertical = height > width;
   const fs = vertical ? width * 0.082 : height * 0.075;
   const inFrame = Math.round(page.start * fps);
@@ -378,6 +413,7 @@ const InsertView: React.FC<{ ins: Insert; p: MontageProps; durF: number }> = ({ 
     case "emoji": return <EmojiInsert ins={ins} durF={durF} />;
     case "checks": return <ChecksCard title={ins.title ?? ""} counter={ins.counter} items={(ins.items ?? []) as CheckItem[]} durF={durF} side={ins.side} y={ins.y} accent={ins.color} />;
     case "compare": return <CompareSlider a={`${p.jobDir}/${ins.a}`} b={`${p.jobDir}/${ins.b}`} aIn={ins.aIn} bIn={ins.bIn} labelA={ins.labelA ?? ""} labelB={ins.labelB ?? ""} durF={durF} />;
+    case "icons": return <IconCards items={(ins.items ?? []) as IconItem[]} durF={durF} side={ins.side} y={ins.y} />;
     case "cta": return <CtaCard title={ins.title ?? ""} sub={ins.sub} button={ins.text ?? "Написать в WhatsApp"} durF={durF} y={ins.y} />;
     default: return null;
   }
