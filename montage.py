@@ -537,6 +537,13 @@ def build_props(name, preview=False):
         sfx.append({"t": at(e["at"]), "name": e["name"], "vol": e.get("vol", 0.5)})
     for b in broll:
         if b.get("maskIn") == "whip": sfx.append({"t": max(0, b["start"] - 0.15), "name": "whoosh", "vol": 0.45})
+    for i, b in enumerate(broll):   # кружок со спикером: свист на сжатие/раскрытие, мягкий свайп на смене клипа под кружком
+        if b.get("tin") != "pip": continue
+        prev = broll[i - 1] if i else None; nxt = broll[i + 1] if i + 1 < len(broll) else None
+        joined_in = prev is not None and prev.get("tin") == "pip" and abs(prev["start"] + prev["duration"] - b["start"]) < 0.08
+        joined_out = nxt is not None and nxt.get("tin") == "pip" and abs(b["start"] + b["duration"] - nxt["start"]) < 0.08
+        sfx.append({"t": b["start"] - (0 if joined_in else 0.08), "name": "swipe" if joined_in else "whoosh", "vol": 0.22 if joined_in else 0.4})
+        if not joined_out: sfx.append({"t": b["start"] + b["duration"] - 0.42, "name": "whoosh_down", "vol": 0.35})
         if b.get("maskOut") == "whip": sfx.append({"t": max(0, b["start"] + b["duration"] - 0.2), "name": "whoosh_down", "vol": 0.4})
     sfx = [s for s in sfx if s["t"] < dur]
     props = {

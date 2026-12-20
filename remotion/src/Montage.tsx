@@ -457,7 +457,7 @@ export const Montage: React.FC<MontageProps> = (p) => {
           );
         })() : null}
       </AbsoluteFill>
-      {p.broll?.length ? <BrollLayer items={p.broll} jobDir={p.jobDir} fg={p.fgSrc ?? null} pl={plMain} camScale={scale} origin={origin} grade={p.grade} /> : null}
+      {p.broll?.length ? <BrollLayer items={p.broll} jobDir={p.jobDir} fg={p.fgSrc ?? null} pl={plMain} camScale={scale} origin={origin} grade={p.grade} video={p.video} face={[p.focusX, p.focusY, 0.35]} /> : null}
       {p.scene && fontsOk ? <SceneCaptions data={p.scene} pl={{ left: 0, top: 0, w: p.width, h: p.height }} cuts={p.segCuts ?? p.cuts} layer="overlay" /> : null}
       {p.inserts.map((ins, i) => (
         <Sequence key={i} from={Math.round(ins.start * fps)} durationInFrames={Math.max(1, Math.round(ins.duration * fps))} layout="none">

@@ -45,7 +45,7 @@ def cmd_add(a):
     wd = os.path.join(ROOT, "work", name, "broll"); os.makedirs(wd, exist_ok=True)
     out = os.path.join(pub, alias + ".mp4")
     subprocess.run(["ffmpeg", "-y", "-v", "error", "-i", src, "-vf", "scale='if(gt(iw,ih),-2,min(1080,iw))':'if(gt(iw,ih),min(1080,ih),-2)',fps=30,format=yuv420p",
-                    "-c:v", "libx264", "-preset", "veryfast", "-crf", "17", "-g", "30", "-c:a", "aac", "-b:a", "192k", "-ar", "48000", out], check=True)
+                    "-c:v", "libx264", "-preset", "veryfast", "-crf", "17", "-g", "1", "-c:a", "aac", "-b:a", "192k", "-ar", "48000", out], check=True)
     cap = cv2.VideoCapture(out); fps = cap.get(cv2.CAP_PROP_FPS)
     occ, cen, descs = [], [], []
     while True:
@@ -90,6 +90,19 @@ def frame_at(video, t):
     return fr if ok else None
 
 
+def _face(video, t):
+    """Центр и ширина лица (доли кадра) на кадре t — для кружка со спикером."""
+    img = frame_at(video, t)
+    g = cv2.cvtColor(img, cv2.COLOR_BGR2GRAY)
+    det = cv2.CascadeClassifier(cv2.data.haarcascades + "haarcascade_frontalface_default.xml")
+    f = det.detectMultiScale(g, 1.1, 5, minSize=(g.shape[1] // 10, g.shape[1] // 10))
+    if len(f) == 0:
+        return [0.5, 0.38, 0.35]
+    x, y, w, h = max(f, key=lambda r: r[2] * r[3])
+    H, W = g.shape
+    return [round((x + w / 2) / W, 4), round((y + h / 2) / H, 4), round(w / W, 4)]
+
+
 def resolve_broll(name, items, words_at, has_fg):
     """items из creative.json -> готовые к рендеру вставки (точки входа, сдвиги, маски)."""
     out = []
@@ -129,6 +142,9 @@ def resolve_broll(name, items, words_at, has_fg):
         elif inp == "auto":
             inp = 0.0
         x["in"] = float(inp)
+        if tin == "pip":   # кружок со спикером: B-roll на весь экран, спикер в круге; лицо ищем на кадре начала
+            x["pos"] = it.get("pos", "tl"); x["label"] = it.get("label")
+            x["face"] = it.get("face") or _face(cut, start)
         if tout == "mask":
             lo = int((x["in"] + dur * 0.6) * fps); hi = min(info["frames"] - 1, int((x["in"] + dur + 1.5) * fps))
             cands = [k for k in range(lo, hi) if occ[k] > 0.75]
