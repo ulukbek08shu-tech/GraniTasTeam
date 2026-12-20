@@ -10,13 +10,14 @@ import { fitText } from "@remotion/layout-utils";
 import { BrollLayer, BrollItem } from "./Broll";
 import { MagazineCover } from "./CoverFx";
 import { CardRing } from "./RingFx";
+import { CursorPick } from "./PickFx";
 import { ChecksCard, CtaCard, CheckItem, CompareSlider, IconCards, IconItem, TextScene, SceneWord, MoodGrade } from "./ExpertFx";
 
 // ------------------------------------------------------------------ types
 type Word = { text: string; start: number; end: number; hl: boolean };
 type Page = { start: number; end: number; words: Word[] };
 type Insert = {
-  type: "image" | "text" | "number" | "list" | "emoji" | "checks" | "cta" | "compare" | "icons" | "scene" | "mood" | "cover" | "ring";
+  type: "image" | "text" | "number" | "list" | "emoji" | "checks" | "cta" | "compare" | "icons" | "scene" | "mood" | "cover" | "ring" | "pick";
   start: number; duration: number;
   src?: string; layout?: "full" | "top" | "pip"; caption?: string;
   text?: string; sub?: string; value?: string; prefix?: string; suffix?: string; label?: string;
@@ -406,7 +407,7 @@ const EmojiInsert: React.FC<{ ins: Insert; durF: number }> = ({ ins, durF }) => 
   );
 };
 
-const InsertView: React.FC<{ ins: Insert; p: MontageProps; durF: number }> = ({ ins, p, durF }) => {
+const InsertView: React.FC<{ ins: Insert; p: MontageProps; durF: number; cam?: number }> = ({ ins, p, durF, cam = 1 }) => {
   switch (ins.type) {
     case "image": return <ImageInsert ins={ins} p={p} durF={durF} />;
     case "text": return <TextInsert ins={ins} durF={durF} />;
@@ -423,6 +424,7 @@ const InsertView: React.FC<{ ins: Insert; p: MontageProps; durF: number }> = ({ 
       const pl = { left: (p.width - w) * p.focusX, top: (p.height - h) * Math.min(1, Math.max(0, p.focusY)), w, h };
       return <MagazineCover c={ins as any} durF={durF} fg={p.fgSrc} startF={Math.round(ins.start * p.fps)} pl={pl} />;
     }
+    case "pick": return <CursorPick c={ins as any} durF={durF} dir={`${p.jobDir}/fx/pick`} cam={cam} />;
     case "ring": {
       if (!p.fgSrc) return null;
       const k = Math.max(p.width / p.srcW, p.height / p.srcH), w = p.srcW * k, h = p.srcH * k;
@@ -475,7 +477,7 @@ export const Montage: React.FC<MontageProps> = (p) => {
       {p.scene && fontsOk ? <SceneCaptions data={p.scene} pl={{ left: 0, top: 0, w: p.width, h: p.height }} cuts={p.segCuts ?? p.cuts} layer="overlay" /> : null}
       {p.inserts.map((ins, i) => (
         <Sequence key={i} from={Math.round(ins.start * fps)} durationInFrames={Math.max(1, Math.round(ins.duration * fps))} layout="none">
-          <InsertView ins={ins} p={p} durF={Math.round(ins.duration * fps)} />
+          <InsertView ins={ins} p={p} durF={Math.round(ins.duration * fps)} cam={scale} />
         </Sequence>
       ))}
       {fontsOk ? <Title p={p} /> : null}

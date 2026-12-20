@@ -488,6 +488,27 @@ def build_props(name, preview=False):
             if ins.get("sticker"): x["sticker"] = {"text": ins["sticker"]["text"], "t": rel(ins["sticker"].get("at", ins["at"]))}
             if ins.get("retouch"): x["retouch"] = rel(ins["retouch"])
             if ins.get("out"): x["out"] = rel(ins["out"])
+        if x.get("type") == "pick":     # карточки над головой + курсор: всё по словам, лицо — по трекингу scene.json
+            rel = lambda v: max(0.0, at(v) - x["start"])
+            x["items"] = [{"src": it["src"], "label": it["label"], "t": rel(it["at"])} for it in ins.get("items", [])]
+            x["way"] = [{"t": rel(w["at"]) + float(w.get("shift", 0)), **({"item": int(w["item"])} if "item" in w else {"at": "center"})} for w in ins.get("way", [])]
+            if ins.get("click"): x["click"] = {"t": rel(ins["click"]["at"]), "item": int(ins["click"]["item"]), "mark": ins["click"].get("mark", "x")}
+            if ins.get("tip"): x["tip"] = {"text": ins["tip"]["text"], "t0": rel(ins["tip"]["at"]), "t1": rel(ins["tip"]["until"])}
+            if ins.get("out"): x["out"] = rel(ins["out"])
+            zc = cr.get("zoom", {}); x["focus"] = [zc.get("focusX", 0.5), zc.get("focusY", 0.38)]
+            sp = os.path.join(WORK, name, "scene.json"); tr = []
+            if os.path.exists(sp):
+                fr = json.load(open(sp))["frames"]; last = [0.45, 0.28, 0.17]
+                for k in range(int(round(x["start"] * 30)), int(round((x["start"] + x["duration"]) * 30)) + 1):
+                    fa = fr[min(len(fr) - 1, k)]["f"]
+                    if fa: last = [fa[0] + fa[2] / 2, fa[1] + fa[3] / 2, fa[2]]
+                    tr.append(last)
+                win = 9; sm = []
+                for k in range(len(tr)):
+                    seg = tr[max(0, k - win):k + win + 1]
+                    sm.append([round(sum(v[j] for v in seg) / len(seg), 4) for j in range(3)])
+                tr = sm
+            x["track"] = tr or [[0.45, 0.28, 0.17]]
         if x.get("type") == "ring":     # кольцо постеров: остановки, вылет карточек, уход — на своих словах
             rel = lambda v: max(0.0, at(v) - x["start"])
             x["stops"] = [{"t": rel(st["at"]), "poster": int(st["poster"])} for st in ins.get("stops", [])]
@@ -521,7 +542,13 @@ def build_props(name, preview=False):
     if cr.get("sfx", {}).get("auto", True):
         if cr.get("title", {}).get("text"): sfx.append({"t": 0.05, "name": "whoosh", "vol": 0.55})
         for x in inserts:
-            if x.get("type") in ("mood", "scene", "icons", "checks", "cta", "cover", "ring"): nm = None
+            if x.get("type") in ("mood", "scene", "icons", "checks", "cta", "cover", "ring", "pick"): nm = None
+            if x.get("type") == "pick":
+                for it in x["items"]: sfx.append({"t": x["start"] + it["t"] + 0.05, "name": "pop_high", "vol": 0.3})
+                if x.get("click"):
+                    sfx.append({"t": x["start"] + x["click"]["t"], "name": "click", "vol": 0.6})
+                    sfx.append({"t": x["start"] + x["click"]["t"] + 0.08, "name": "pop_low" if x["click"]["mark"] == "x" else "ding", "vol": 0.45})
+                if x.get("out"): sfx.append({"t": x["start"] + x["out"], "name": "whoosh", "vol": 0.3})
             if x.get("type") == "ring":
                 sfx.append({"t": max(0, x["start"] - 0.08), "name": "whoosh", "vol": 0.45})
                 for st in x.get("stops", [])[1:]: sfx.append({"t": x["start"] + st["t"] - 0.05, "name": "whoosh", "vol": 0.35})
