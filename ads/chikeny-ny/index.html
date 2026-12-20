@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8"><title>Чикены от DÄM FOOD — новогодняя версия</title>
+<link rel="stylesheet" href="fonts.css">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { background: #444; }
+  #ad { position: relative; width: 1254px; height: 1254px; overflow: hidden; background: url(source.jpg) 0 0 / 1254px 1254px; font-family: 'Rubik', sans-serif; }
+  .abs { position: absolute; }
+  .hat { position: absolute; transform-origin: 50% 84%; filter: drop-shadow(0 6px 6px rgba(60,20,0,.35)); }
+  /* новый ценник */
+  .brush { position: absolute; background: url(brush-red.svg) center / 100% 100% no-repeat; }
+  .under { position: absolute; background: url(brush-yellow.svg) center / 100% 100% no-repeat; }
+  .outlined { position: absolute; white-space: nowrap; isolation: isolate; font-weight: 900; line-height: 1; }
+  .outlined::before { content: attr(data-t); position: absolute; left: 0; top: 0; z-index: -1; color: #2d0900;
+    -webkit-text-stroke: var(--sw) #2d0900; text-shadow: 0 var(--sd) 0 #2d0900, 0 calc(var(--sd) * 2) 18px rgba(60,20,0,.35); }
+</style></head>
+<body>
+<div id="ad">
+  <!-- ценник 1 кг 3500 ₸ поверх старого -->
+  <div id="price" class="abs" style="left:768px; top:560px; width:486px; height:366px; transform: rotate(-6deg);">
+    <div class="brush" style="inset:0"></div>
+    <div class="under" style="left:84px; top:284px; width:330px; height:44px; transform: rotate(-2deg)"></div>
+    <div class="abs" style="left:0; right:24px; top:34px; display:flex; flex-direction:column; align-items:center; gap:14px">
+      <div class="outlined" data-t="1 кг" style="position:relative; font-size:96px; color:#fff; --sw:16px; --sd:6px">1 кг</div>
+      <div class="outlined" data-t="3500₸" style="position:relative; font-size:132px; color:#fdc30a; --sw:22px; --sd:9px; letter-spacing:-.02em">3500₸</div>
+    </div>
+  </div>
+  <!-- новогодние шапки -->
+  <img class="hat" src="santa-hat.svg" style="left:184px; top:-2px; width:228px; transform: rotate(-8deg)">
+  <img class="hat" src="santa-hat.svg" style="left:552px; top:786px; width:158px; transform: rotate(-8deg)">
+</div>
+</body></html>

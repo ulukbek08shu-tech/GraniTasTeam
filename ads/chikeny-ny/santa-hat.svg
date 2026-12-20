@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 200" width="300" height="200">
+  <defs>
+    <linearGradient id="red" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#f2382a"/><stop offset=".55" stop-color="#d61a12"/><stop offset="1" stop-color="#9c0b07"/>
+    </linearGradient>
+    <radialGradient id="fur" cx="45%" cy="35%" r="75%">
+      <stop offset="0" stop-color="#ffffff"/><stop offset=".7" stop-color="#f4f1ec"/><stop offset="1" stop-color="#d9d3cb"/>
+    </radialGradient>
+    <filter id="fluff" x="-10%" y="-20%" width="120%" height="140%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.09" numOctaves="2" seed="3" result="n"/>
+      <feDisplacementMap in="SourceGraphic" in2="n" scale="9" xChannelSelector="R" yChannelSelector="G"/>
+    </filter>
+  </defs>
+  <!-- колпак, кончик свисает вправо -->
+  <path d="M34,150 C38,92 84,44 150,34 C204,26 246,52 262,98 C266,110 266,122 262,130
+           C254,118 246,110 236,106 C232,92 222,80 208,74 C226,98 246,124 268,150 Z"
+        fill="url(#red)" stroke="#2d0900" stroke-width="7" stroke-linejoin="round"/>
+  <path d="M70,120 C80,86 112,60 152,52" stroke="#ff7a66" stroke-width="10" fill="none" stroke-linecap="round" opacity=".55"/>
+  <path d="M212,80 C226,96 238,112 248,126" stroke="#7a0805" stroke-width="5" fill="none" stroke-linecap="round" opacity=".5"/>
+  <!-- помпон -->
+  <g filter="url(#fluff)">
+    <circle cx="260" cy="134" r="25" fill="url(#fur)" stroke="#2d0900" stroke-width="6"/>
+  </g>
+  <!-- белая опушка по дуге головы -->
+  <g filter="url(#fluff)">
+    <path d="M14,152 Q150,104 286,152 Q296,170 284,186 Q150,140 18,186 Q4,170 14,152 Z"
+          fill="url(#fur)" stroke="#2d0900" stroke-width="7" stroke-linejoin="round"/>
+  </g>
+  <path d="M40,160 Q150,124 262,160" stroke="#fff" stroke-width="6" fill="none" opacity=".8" stroke-linecap="round"/>
+</svg>
