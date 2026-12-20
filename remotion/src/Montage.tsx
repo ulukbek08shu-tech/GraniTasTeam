@@ -8,13 +8,15 @@ import { OffthreadVideo } from "remotion";
 import { SceneCaptions, SceneData, sceneFontFaces, POSTER_HEAD, POSTER_SMALL, POSTER_SERIF } from "./SceneCaptions";
 import { fitText } from "@remotion/layout-utils";
 import { BrollLayer, BrollItem } from "./Broll";
+import { MagazineCover } from "./CoverFx";
+import { CardRing } from "./RingFx";
 import { ChecksCard, CtaCard, CheckItem, CompareSlider, IconCards, IconItem, TextScene, SceneWord, MoodGrade } from "./ExpertFx";
 
 // ------------------------------------------------------------------ types
 type Word = { text: string; start: number; end: number; hl: boolean };
 type Page = { start: number; end: number; words: Word[] };
 type Insert = {
-  type: "image" | "text" | "number" | "list" | "emoji" | "checks" | "cta" | "compare" | "icons" | "scene" | "mood";
+  type: "image" | "text" | "number" | "list" | "emoji" | "checks" | "cta" | "compare" | "icons" | "scene" | "mood" | "cover" | "ring";
   start: number; duration: number;
   src?: string; layout?: "full" | "top" | "pip"; caption?: string;
   text?: string; sub?: string; value?: string; prefix?: string; suffix?: string; label?: string;
@@ -415,6 +417,18 @@ const InsertView: React.FC<{ ins: Insert; p: MontageProps; durF: number }> = ({ 
     case "compare": return <CompareSlider a={`${p.jobDir}/${ins.a}`} b={`${p.jobDir}/${ins.b}`} aIn={ins.aIn} bIn={ins.bIn} labelA={ins.labelA ?? ""} labelB={ins.labelB ?? ""} durF={durF} />;
     case "scene": return <TextScene words={ins.words ?? []} durF={durF} label={ins.label} accent={ins.accent} visuals={(ins as any).visuals ?? []} dir={`${p.jobDir}/fx`} />;
     case "mood": return <MoodGrade kind={ins.kind ?? "warm"} durF={durF} />;
+    case "cover": {
+      if (!p.fgSrc) return null;
+      const k = Math.max(p.width / p.srcW, p.height / p.srcH), w = p.srcW * k, h = p.srcH * k;
+      const pl = { left: (p.width - w) * p.focusX, top: (p.height - h) * Math.min(1, Math.max(0, p.focusY)), w, h };
+      return <MagazineCover c={ins as any} durF={durF} fg={p.fgSrc} startF={Math.round(ins.start * p.fps)} pl={pl} />;
+    }
+    case "ring": {
+      if (!p.fgSrc) return null;
+      const k = Math.max(p.width / p.srcW, p.height / p.srcH), w = p.srcW * k, h = p.srcH * k;
+      const pl = { left: (p.width - w) * p.focusX, top: (p.height - h) * Math.min(1, Math.max(0, p.focusY)), w, h };
+      return <CardRing c={ins as any} durF={durF} fg={p.fgSrc} startF={Math.round(ins.start * p.fps)} pl={pl} dir={`${p.jobDir}/fx/cards`} />;
+    }
     case "icons": return <IconCards items={(ins.items ?? []) as IconItem[]} durF={durF} side={ins.side} y={ins.y} />;
     case "cta": return <CtaCard title={ins.title ?? ""} sub={ins.sub} button={ins.text ?? "Написать в WhatsApp"} durF={durF} y={ins.y} />;
     default: return null;

@@ -467,6 +467,7 @@ def build_props(name, preview=False):
     for ins in cr.get("inserts", []):
         if ins.get("hideCaptions"):
             h0 = at(ins["at"]); h1 = h0 + float(ins.get("duration", 2.5))
+            if ins.get("type") == "cover" and ins.get("out"): h1 = at(ins["out"]) + 0.02   # субтитры возвращаются под перелистывание
             cap_pages[:] = [pg for pg in cap_pages if pg["end"] <= h0 + 0.05 or pg["start"] >= h1]
     for ins in cr.get("inserts", []):
         x = dict(ins); x["start"] = at(ins["at"]); x["duration"] = float(ins.get("duration", 2.5))
@@ -481,6 +482,20 @@ def build_props(name, preview=False):
                 mp = os.path.join(REMOTION, "public", "jobs", name, "fx", "block3d", "meta.json")
                 if v["kind"] == "block" and os.path.exists(mp):
                     v["seq"] = json.load(open(mp))
+        if x.get("type") == "cover":    # обложка журнала: строки/наклейка/ретушь/перелистывание на своих словах
+            rel = lambda v: max(0.0, at(v) - x["start"])
+            x["lines"] = [{"text": ln["text"], "t": rel(ln.get("at", ins["at"])), "big": bool(ln.get("big"))} for ln in ins.get("lines", [])]
+            if ins.get("sticker"): x["sticker"] = {"text": ins["sticker"]["text"], "t": rel(ins["sticker"].get("at", ins["at"]))}
+            if ins.get("retouch"): x["retouch"] = rel(ins["retouch"])
+            if ins.get("out"): x["out"] = rel(ins["out"])
+        if x.get("type") == "ring":     # кольцо постеров: остановки, вылет карточек, уход — на своих словах
+            rel = lambda v: max(0.0, at(v) - x["start"])
+            x["stops"] = [{"t": rel(st["at"]), "poster": int(st["poster"])} for st in ins.get("stops", [])]
+            x["heroes"] = [{**{k: v for k, v in h.items() if k != "at"}, "t": rel(h["at"])} for h in ins.get("heroes", [])]
+            if ins.get("out"): x["out"] = rel(ins["out"])
+            if not x.get("face"):
+                sys.path.insert(0, os.path.join(ROOT, "pipeline")); from broll import _face
+                x["face"] = [float(v) for v in _face(os.path.join(WORK, name, "cut.mp4"), x["start"] + 0.3)]
         if x.get("type") == "icons":    # карточки-иконки: появление на слове at, отметка ✓/✗ на слове mark
             x["items"] = [{"emoji": it["emoji"], "label": it.get("label", ""), "t": max(0.0, at(it["at"]) - x["start"]),
                            **({"ok": bool(it["ok"]), "tm": max(0.0, at(it.get("mark", it["at"])) - x["start"]) + (0 if "mark" in it else 0.35)} if "ok" in it else {})}
@@ -506,7 +521,18 @@ def build_props(name, preview=False):
     if cr.get("sfx", {}).get("auto", True):
         if cr.get("title", {}).get("text"): sfx.append({"t": 0.05, "name": "whoosh", "vol": 0.55})
         for x in inserts:
-            if x.get("type") in ("mood", "scene", "icons", "checks", "cta"): nm = None
+            if x.get("type") in ("mood", "scene", "icons", "checks", "cta", "cover", "ring"): nm = None
+            if x.get("type") == "ring":
+                sfx.append({"t": max(0, x["start"] - 0.08), "name": "whoosh", "vol": 0.45})
+                for st in x.get("stops", [])[1:]: sfx.append({"t": x["start"] + st["t"] - 0.05, "name": "whoosh", "vol": 0.35})
+                for h in x.get("heroes", []): sfx.append({"t": x["start"] + h["t"], "name": "pop_high", "vol": 0.35})
+                sfx.append({"t": x["start"] + x.get("out", x["duration"] - 0.4), "name": "whoosh_down", "vol": 0.4})
+            if x.get("type") == "cover":
+                sfx.append({"t": x["start"], "name": "shutter", "vol": 0.5})
+                for ln in x.get("lines", []): sfx.append({"t": x["start"] + ln["t"], "name": "pop_high", "vol": 0.3})
+                if x.get("retouch") is not None: sfx.append({"t": x["start"] + x["retouch"], "name": "sparkle", "vol": 0.3})
+                if x.get("sticker"): sfx.append({"t": x["start"] + x["sticker"]["t"] + 0.12, "name": "pop", "vol": 0.35})
+                sfx.append({"t": x["start"] + x.get("out", x["duration"] - 0.4), "name": "swipe", "vol": 0.45})
             else: nm = {"image": "whoosh", "text": "pop", "number": "riser_short", "list": "pop", "emoji": "pop_high"}.get(x.get("type"), "swipe")
             if nm == "riser_short": nm = "swipe"
             if nm: sfx.append({"t": max(0, x["start"] - (0.15 if nm == "whoosh" else 0)), "name": nm, "vol": 0.5})
