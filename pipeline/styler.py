@@ -168,6 +168,11 @@ def style_pages(work_dir, cap_pages, cr, fps):
                                    "text": w["text"].upper() if i in hl_idx else w["text"].lower()} for i, w in enumerate(pg["words"])],
                         "lines": [], "fonts": {}, "anim": "poster", "tilt": 0})
             continue
+        if cc.get("theme") == "rome":   # римские капители внизу окна рамки, закреплены на экране; главные слова — золотом
+            box = cc.get("romeBox", [0.1, 0.705, 0.8, 0.12])
+            out.append({"start": pg["start"], "end": pg["end"], "mode": "overlay", "style": "rome", "box": box, "frame0": f0,
+                        "colors": colors, "words": pg["words"], "lines": [], "fonts": {}, "anim": "rome", "tilt": 0})
+            continue
         lines = make_lines([w.upper() if r == "strict" else w for w, r in zip(words, rl)], rl)
         acc = theme["accents"][k % len(theme["accents"])]
         fonts = {"strict": theme["strict"], "hand": theme["hand"], "accent": acc}

@@ -468,6 +468,9 @@ def build_props(name, preview=False):
         if ins.get("hideCaptions"):
             h0 = at(ins["at"]); h1 = h0 + float(ins.get("duration", 2.5))
             if ins.get("type") == "cover" and ins.get("out"): h1 = at(ins["out"]) + 0.02   # субтитры возвращаются под перелистывание
+            # страница, начатая до плашки, обрезается по её началу; начатые внутри — убираются
+            for pg in cap_pages:
+                if pg["start"] < h0 - 0.3 and pg["end"] > h0: pg["end"] = h0
             cap_pages[:] = [pg for pg in cap_pages if pg["end"] <= h0 + 0.05 or pg["start"] >= h1]
     for ins in cr.get("inserts", []):
         x = dict(ins); x["start"] = at(ins["at"]); x["duration"] = float(ins.get("duration", 2.5))
@@ -482,6 +485,12 @@ def build_props(name, preview=False):
                 mp = os.path.join(REMOTION, "public", "jobs", name, "fx", "block3d", "meta.json")
                 if v["kind"] == "block" and os.path.exists(mp):
                     v["seq"] = json.load(open(mp))
+        if x.get("type") == "rome":     # римский стиль: слова речи в промежутке, метки и пункты — по словам (время от начала вставки)
+            acc = set(x.get("accentWords", []))
+            x["words"] = [{"text": words[k]["text"], "t": words[k]["start"] - x["start"], "e": words[k]["end"] - x["start"], "accent": (k in hl) or (k in acc)}
+                          for k in range(len(words)) if x["start"] - 0.05 <= words[k]["start"] < x["start"] + x["duration"] - 0.1]
+            x["marks"] = {kk: max(0.0, at(vv) - x["start"]) for kk, vv in (ins.get("marks") or {}).items()}
+            x["items"] = [{**{k2: v2 for k2, v2 in it.items() if k2 != "at"}, "t": max(0.0, at(it["at"]) - x["start"])} for it in ins.get("items", [])]
         if x.get("type") == "cover":    # обложка журнала: строки/наклейка/ретушь/перелистывание на своих словах
             rel = lambda v: max(0.0, at(v) - x["start"])
             x["lines"] = [{"text": ln["text"], "t": rel(ln.get("at", ins["at"])), "big": bool(ln.get("big"))} for ln in ins.get("lines", [])]
@@ -570,7 +579,7 @@ def build_props(name, preview=False):
     if cr.get("sfx", {}).get("auto", True):
         if cr.get("title", {}).get("text"): sfx.append({"t": 0.05, "name": "whoosh", "vol": 0.55})
         for x in inserts:
-            if x.get("type") in ("mood", "scene", "icons", "checks", "cta", "cover", "ring", "pick", "zoomcard", "shatter", "macro", "scanner", "transform", "dims"): nm = None
+            if x.get("type") in ("mood", "scene", "icons", "checks", "cta", "cover", "ring", "pick", "zoomcard", "shatter", "macro", "scanner", "transform", "dims", "rome"): nm = None
             if x.get("type") == "shatter": sfx += [{"t": x["start"], "name": "glitch", "vol": 0.3}, {"t": x["start"] + 0.05, "name": "whoosh", "vol": 0.4}]
             if x.get("type") == "macro": sfx += [{"t": x["start"], "name": "riser", "vol": 0.22}, {"t": x["start"] + x["duration"] * 0.8, "name": "click", "vol": 0.35}]
             if x.get("type") == "scanner":
@@ -622,6 +631,27 @@ def build_props(name, preview=False):
                     sfx += [{"t": t0 + q["land"] / fr - 0.02, "name": "thud", "vol": 0.42},
                             {"t": t0 + q["cut"][0] / fr, "name": "saw", "vol": 0.15},
                             {"t": t0 + q["open"][0] / fr, "name": "whoosh", "vol": 0.3}]
+            if x.get("type") == "rome":
+                kd = x.get("kind"); s0 = x["start"]; mk = x.get("marks", {})
+                if kd in ("arch", "year", "origin", "pores", "duo", "options"): sfx.append({"t": max(0, s0 - 0.1), "name": "whoosh", "vol": 0.4})
+                if kd == "arch" and "big" in mk: sfx += [{"t": s0 + mk["big"] - 0.02, "name": "boom", "vol": 0.45}, {"t": s0 + mk["big"], "name": "thud", "vol": 0.35}]
+                if kd == "year" and "year" in mk: sfx += [{"t": s0 + 0.05, "name": "thud", "vol": 0.3}, {"t": s0 + mk["year"], "name": "sparkle", "vol": 0.35}]
+                if kd == "origin":
+                    for kk in ("spring", "lime", "pores"):
+                        if kk in mk: sfx.append({"t": s0 + mk[kk], "name": "pop_high", "vol": 0.28})
+                if kd == "duo":
+                    for kk, nmm in (("matte", "thud"), ("gloss", "swipe"), ("ok", "ding"), ("x", "pop_low")):
+                        if kk in mk: sfx.append({"t": s0 + mk[kk], "name": nmm, "vol": 0.32})
+                if kd == "options":
+                    for kk in ("one", "two"):
+                        if kk in mk: sfx.append({"t": s0 + mk[kk], "name": "thud", "vol": 0.32})
+                    if "polish" in mk: sfx.append({"t": s0 + mk["polish"], "name": "sparkle", "vol": 0.3})
+                if kd == "plaque": sfx.append({"t": s0 + 0.05, "name": "thud", "vol": 0.3})
+                if kd == "medals":
+                    for it in x.get("items", []): sfx.append({"t": s0 + it["t"], "name": "pop", "vol": 0.3})
+                if kd == "seal":
+                    sfx += [{"t": s0 + 0.1, "name": "thud", "vol": 0.5}, {"t": s0 + 0.12, "name": "boom", "vol": 0.25}]
+                    for it in x.get("items", []): sfx.append({"t": s0 + it["t"], "name": "pop_high" if it.get("ok") else "pop_low", "vol": 0.32})
             if x.get("type") == "mood": sfx.append({"t": x["start"], "name": "whoosh" if x.get("kind") == "warm" else "sparkle", "vol": 0.3})
             if x.get("type") == "cta": sfx.append({"t": x["start"] + 0.27, "name": "ding", "vol": 0.3})
         last = -9
@@ -652,6 +682,7 @@ def build_props(name, preview=False):
         "scene": None, "segCuts": c["cuts"], "broll": broll,
         "grade": cr.get("grade") or ("saturate(0.82) contrast(0.93) sepia(0.14) brightness(1.03)" if cap.get("theme") == "poster" else ""),
         "fgSrc": f"jobs/{name}/fg.webm" if os.path.exists(os.path.join(PUBLIC, "jobs", name, "fg.webm")) else None,
+        "rome": ({**cr["rome"], "frame": f"jobs/{name}/{cr['rome'].get('frame', 'fx/rome/frame.png')}"} if cr.get("rome") else None),
     }
     if cap.get("style", "scene") == "scene" and os.path.exists(os.path.join(WORK, name, "scene.json")):
         sys.path.insert(0, os.path.join(ROOT, "pipeline"))
@@ -662,7 +693,7 @@ def build_props(name, preview=False):
             sp = [pg for pg in sp if pg["end"] > tdur + 0.2]
             for pg in sp: pg["start"] = max(pg["start"], tdur + 0.1)
         for pg in sp:  # над B-roll субтитры не привязаны к сцене
-            if any(pg["start"] < b["start"] + b["duration"] and pg["end"] > b["start"] for b in broll):
+            if pg.get("style") != "rome" and any(pg["start"] < b["start"] + b["duration"] and pg["end"] > b["start"] for b in broll):
                 pg["mode"] = "overlay"
                 pg["box"] = [0.05, 0.13, 0.9, 0.24] if pg.get("style") == "poster" else ([0.08, 0.58, 0.84, 0.17] if H > W else [0.15, 0.68, 0.7, 0.18])
         props["scene"] = {"pages": sp, "track": track, "fg": f"jobs/{name}/fg.webm" if has_fg else None}
@@ -704,7 +735,8 @@ def cmd_render(a):
     if mus:
         ins += ["-stream_loop", "-1", "-i", os.path.join(pub, mus)]
         vol = cr["music"].get("volume", 0.14)
-        fl.append(f"[{n}:a]atrim=0:{dur:.3f},asetpts=PTS-STARTPTS,aformat=sample_rates=48000:channel_layouts=stereo,volume={vol},"
+        mst = float(cr["music"].get("start", 0))
+        fl.append(f"[{n}:a]atrim={mst:.3f}:{mst + dur:.3f},asetpts=PTS-STARTPTS,aformat=sample_rates=48000:channel_layouts=stereo,volume={vol},"
                   f"afade=t=in:d=1,afade=t=out:st={max(0, dur - 2.5):.3f}:d=2.5[mraw]")
         fl.append("[mraw][sc]sidechaincompress=threshold=0.03:ratio=6:attack=40:release=400:makeup=1[music]")
         mix.append("[music]"); n += 1

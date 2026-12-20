@@ -1,6 +1,7 @@
 import React from "react";
 import { Easing, interpolate, spring, useCurrentFrame, useVideoConfig } from "remotion";
 import { fitText } from "@remotion/layout-utils";
+import { RomeCaptionPage } from "./RomeFx";
 
 // ------------------------------------------------------------------ types
 type Font = { family: string; weight: number; style: string };
@@ -28,6 +29,7 @@ export const SCENE_FONTS: [string, string, string, string][] = [
   ["Playfair Display", "playfair-display", "900", "italic"], ["Playfair Display", "playfair-display", "700", "italic"],
   ["Fira Sans Extra Condensed", "fira-sans-extra-condensed", "900", "normal"], ["Unbounded", "unbounded", "700", "normal"],
   ["Cormorant Garamond", "cormorant-garamond", "300", "normal"], ["Playfair Display", "playfair-display", "900", "normal"],
+  ["Forum", "forum", "400", "normal"],
 ];
 export const sceneFontFaces = (url: (f: string) => string) =>
   SCENE_FONTS.flatMap(([fam, file, w, st]) => [
@@ -211,12 +213,14 @@ const PosterPage: React.FC<{ pg: ScenePage; pl: Placement; track: number[][]; cu
 };
 
 // ------------------------------------------------------------------ layer
-export const SceneCaptions: React.FC<{ data: SceneData; pl: Placement; cuts: number[]; layer: "back" | "front" | "overlay" }> = ({ data, pl, cuts, layer }) => {
+export const SceneCaptions: React.FC<{ data: SceneData; pl: Placement; cuts: number[]; layer: "back" | "front" | "overlay" | "rome" }> = ({ data, pl, cuts, layer }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
   const t = frame / fps;
-  const layerOf = (m: string) => (m === "overlay" ? "overlay" : m === "behind" ? "back" : "front");
-  const pages = data.pages.filter((pg) => layerOf(pg.mode) === layer && t >= pg.start - 0.1 && t <= pg.end + 0.1);
+  // римские субтитры — отдельный слой поверх рамки
+  const layerOf = (pg: ScenePage) => (pg.style === "rome" ? "rome" : pg.mode === "overlay" ? "overlay" : pg.mode === "behind" ? "back" : "front");
+  const pages = data.pages.filter((pg) => layerOf(pg) === layer && t >= pg.start - 0.15 && t <= pg.end + 0.1);
+  if (layer === "rome") return <>{pages.map((pg, i) => <RomeCaptionPage key={`${pg.start}-${i}`} pg={pg} pl={pl} />)}</>;
   return <>{pages.map((pg, i) => pg.style === "poster"
     ? <PosterPage key={`${pg.start}-${i}`} pg={pg} pl={pl} track={data.track} cuts={cuts} />
     : <PageView key={`${pg.start}-${i}`} pg={pg} pl={pl} track={data.track} cuts={cuts} />)}</>;

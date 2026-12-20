@@ -15,12 +15,13 @@ import { ZoomCard } from "./RaysFx";
 import { Shatter } from "./ShatterFx";
 import { MacroHud, MaterialScanner, InteriorTransform, DimensionControl } from "./TechFx";
 import { ChecksCard, CtaCard, CheckItem, CompareSlider, IconCards, IconItem, TextScene, SceneWord, MoodGrade } from "./ExpertFx";
+import { RomeFrame, RomeInsert } from "./RomeFx";
 
 // ------------------------------------------------------------------ types
 type Word = { text: string; start: number; end: number; hl: boolean };
 type Page = { start: number; end: number; words: Word[] };
 type Insert = {
-  type: "image" | "text" | "number" | "list" | "emoji" | "checks" | "cta" | "compare" | "icons" | "scene" | "mood" | "cover" | "ring" | "pick" | "zoomcard" | "shatter" | "macro" | "scanner" | "transform" | "dims";
+  type: "image" | "text" | "number" | "list" | "emoji" | "checks" | "cta" | "compare" | "icons" | "scene" | "mood" | "cover" | "ring" | "pick" | "zoomcard" | "shatter" | "macro" | "scanner" | "transform" | "dims" | "rome";
   start: number; duration: number;
   src?: string; layout?: "full" | "top" | "pip"; caption?: string;
   text?: string; sub?: string; value?: string; prefix?: string; suffix?: string; label?: string;
@@ -35,6 +36,7 @@ export type MontageProps = {
   cuts: number[]; zooms: { start: number; end: number; scale: number }[]; drift: boolean; focusY: number; focusX: number;
   inserts: Insert[]; progressBar: boolean; jobDir: string;
   scene?: SceneData | null; segCuts?: number[]; broll?: BrollItem[]; fgSrc?: string | null;
+  rome?: { frame: string; introF?: number } | null;
 };
 
 const FONT = "MontageInter, Inter, 'Noto Color Emoji', sans-serif";
@@ -446,6 +448,7 @@ const InsertView: React.FC<{ ins: Insert; p: MontageProps; durF: number; cam?: n
       const pl = { left: (p.width - w) * p.focusX, top: (p.height - h) * Math.min(1, Math.max(0, p.focusY)), w, h };
       return <CardRing c={ins as any} durF={durF} fg={p.fgSrc} startF={Math.round(ins.start * p.fps)} pl={pl} dir={`${p.jobDir}/fx/cards`} />;
     }
+    case "rome": return <RomeInsert c={ins as any} durF={durF} dir={p.jobDir} />;
     case "icons": return <IconCards items={(ins.items ?? []) as IconItem[]} durF={durF} side={ins.side} y={ins.y} />;
     case "cta": return <CtaCard title={ins.title ?? ""} sub={ins.sub} button={ins.text ?? "Написать в WhatsApp"} durF={durF} y={ins.y} address={(ins as any).address} />;
     default: return null;
@@ -495,6 +498,8 @@ export const Montage: React.FC<MontageProps> = (p) => {
           <InsertView ins={ins} p={p} durF={Math.round(ins.duration * fps)} cam={scale} />
         </Sequence>
       ))}
+      {p.rome ? <RomeFrame c={p.rome} /> : null}
+      {p.rome && p.scene && fontsOk ? <SceneCaptions data={p.scene} pl={{ left: 0, top: 0, w: p.width, h: p.height }} cuts={p.segCuts ?? p.cuts} layer="rome" /> : null}
       {fontsOk ? <Title p={p} /> : null}
       <Captions p={p} />
       {p.progressBar ? (
