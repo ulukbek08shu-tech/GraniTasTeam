@@ -145,7 +145,20 @@ def render(kind):
     print("done", kind, flush=True)
 
 
+def key_xray(d):
+    """рентген отрендерен на чёрном: яркость → прозрачность (тогда в Remotion он кладётся без режимов наложения)"""
+    import glob, cv2, numpy as np
+    for f in sorted(glob.glob(os.path.join(d, "*.png"))):
+        im = cv2.imread(f, cv2.IMREAD_UNCHANGED)
+        rgb = im[..., :3].astype(np.float32) / 255
+        al = np.clip(rgb.max(axis=2) * 1.25, 0, 1)
+        col = np.clip(rgb / np.maximum(al[..., None], 1e-3), 0, 1)
+        cv2.imwrite(f, np.dstack([col * 255, (al ** 0.85) * 255]).astype(np.uint8))
+
+
 for k in ("beauty", "xray"):
     if a.only and k != a.only:
         continue
     render(k)
+    if k == "xray" and not a.preview:
+        key_xray(os.path.join(os.path.abspath(a.out), "xray"))

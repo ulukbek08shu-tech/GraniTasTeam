@@ -64,6 +64,7 @@ export const MacroHud: React.FC<{ durF: number; label?: string; zoom?: number; v
 
 // ------------------------------------------------------------------ Material Scanner
 export type ScanMeta = { frames: number; res: number; pts: Record<string, [number, number][]> };
+const SLOTS: [number, number][] = [[1, -170], [-1, -190], [-1, 150]];   // сторона и сдвиг подписи по вертикали для 1-й, 2-й, 3-й выноски
 export const MaterialScanner: React.FC<{ durF: number; dir: string; meta: ScanMeta; title?: string; callouts?: { key: string; text: string; t: number }[] }> = ({ durF, dir, meta, title = "ТРАВЕРТИН", callouts = [] }) => {
   const f = useCurrentFrame();
   const { fps, width: W, height: H } = useVideoConfig();
@@ -89,9 +90,11 @@ export const MaterialScanner: React.FC<{ durF: number; dir: string; meta: ScanMe
           backgroundPosition: `0 ${t * 40}px`, WebkitMaskImage: "linear-gradient(#000, transparent 70%)", maskImage: "linear-gradient(#000, transparent 70%)" }} />
       </AbsoluteFill>
       <div style={{ position: "absolute", left, top, width: S, height: S, transform: `scale(${0.8 + 0.2 * appear})`, opacity: appear }}>
-        <Img src={staticFile(`${dir}/beauty/${pad}.png`)} style={{ position: "absolute", inset: 0, width: S, height: S }} />
+        <div style={{ position: "absolute", inset: 0, ...(down ? xr(scanY, top + S) : xr(top, scanY)) }}>
+          <Img src={staticFile(`${dir}/beauty/${pad}.png`)} style={{ position: "absolute", inset: 0, width: S, height: S }} />
+        </div>
         <div style={{ position: "absolute", inset: 0, ...xr(above[0], above[1]) }}>
-          <Img src={staticFile(`${dir}/xray/${pad}.png`)} style={{ position: "absolute", inset: 0, width: S, height: S, mixBlendMode: "screen" }} />
+          <Img src={staticFile(`${dir}/xray/${pad}.png`)} style={{ position: "absolute", inset: 0, width: S, height: S }} />
         </div>
       </div>
       {/* лазерная линия */}
@@ -105,7 +108,7 @@ export const MaterialScanner: React.FC<{ durF: number; dir: string; meta: ScanMe
           const k = interpolate(t, [c.t, c.t + 0.3], [0, 1], { ...clamp, easing: Easing.out(Easing.cubic) });
           if (k <= 0) return null;
           const x = left + p[0] * S, y = top + p[1] * S;
-          const side = p[0] > 0.5 ? 1 : -1, lx = side > 0 ? W * 0.93 : W * 0.07, ly = y - 140 - i * 30;
+          const [side, dy] = SLOTS[i % SLOTS.length], lx = side > 0 ? W * 0.93 : W * 0.07, ly = y + dy;
           const mx = x + (lx - x) * 0.45;
           return (
             <g key={i} opacity={k}>
@@ -120,7 +123,7 @@ export const MaterialScanner: React.FC<{ durF: number; dir: string; meta: ScanMe
         const p = meta.pts[c.key]?.[fi]; if (!p) return null;
         const k = interpolate(t, [c.t + 0.15, c.t + 0.4], [0, 1], clamp);
         if (k <= 0) return null;
-        const y = top + p[1] * S, side = p[0] > 0.5 ? 1 : -1, ly = y - 140 - i * 30;
+        const y = top + p[1] * S, [side, dy] = SLOTS[i % SLOTS.length], ly = y + dy;
         return <div key={i} style={{ position: "absolute", top: ly - 58, [side > 0 ? "right" : "left"]: W * 0.07, opacity: k, textAlign: side > 0 ? "right" : "left",
           fontFamily: WIDE, fontWeight: 900, fontSize: 38, color: "#fff", textShadow: `0 0 16px ${CYAN}88` }}>{c.text}</div>;
       })}
