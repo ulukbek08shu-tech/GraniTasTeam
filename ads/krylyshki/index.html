@@ -7,9 +7,10 @@
 <style>
   /* ====== Что менять: текст ниже в разметке, цвета здесь ====== */
   :root {
-    --bg: #150b08;
-    --cream: #fff3df;
-    --yellow: #ffc531;
+    --bg: #1f0903;          /* тёмно-коричневый DÄM Food */
+    --brown: #2d0900;
+    --cream: #fff7e6;
+    --yellow: #fdb604;      /* фирменный жёлтый DÄM Food */
     --sauce: #e5441a;
     --sauce-dark: #9e2208;
     --pine: #155c3a;
@@ -22,8 +23,9 @@
   .ad {
     position: relative; overflow: hidden; width: 1080px;
     background:
-      radial-gradient(ellipse 70% 45% at 50% 58%, rgba(229, 68, 26, .28), transparent 70%),
-      radial-gradient(ellipse 90% 60% at 50% 100%, rgba(255, 197, 49, .08), transparent 70%),
+      radial-gradient(ellipse 70% 42% at 50% 56%, rgba(253, 182, 4, .22), transparent 70%),
+      radial-gradient(ellipse 60% 30% at 50% 62%, rgba(229, 68, 26, .22), transparent 70%),
+      radial-gradient(ellipse 90% 60% at 50% 100%, rgba(253, 182, 4, .08), transparent 70%),
       var(--bg);
     color: var(--cream);
     font-family: 'Rubik', sans-serif;
@@ -40,11 +42,10 @@
 
   /* логотип */
   .logo {
-    position: absolute; left: 50%; transform: translateX(-50%);
-    width: 176px; height: 176px; border-radius: 50%;
-    background: var(--cream); border: 6px solid var(--yellow);
-    box-shadow: 0 10px 30px rgba(0,0,0,.45);
-    display: grid; place-items: center; overflow: hidden; z-index: 3;
+    position: absolute; left: 50%; transform: translateX(-50%); z-index: 3;
+    width: 258px; aspect-ratio: 471 / 495;
+    display: grid; place-items: center;
+    filter: drop-shadow(0 12px 22px rgba(0,0,0,.55));
   }
   .logo img { width: 100%; height: 100%; object-fit: contain; }
   .logo .fallback {
@@ -60,14 +61,15 @@
     font-size: 78px; line-height: 1; transform: rotate(-3deg);
   }
   .title {
-    font-family: 'Unbounded', sans-serif; font-weight: 900; text-transform: uppercase;
-    font-size: 108px; line-height: .95; letter-spacing: -.01em; color: var(--cream);
-    text-shadow: 0 6px 0 var(--sauce), 0 12px 0 var(--sauce-dark), 0 22px 40px rgba(0,0,0,.6);
+    font-family: 'Rubik', sans-serif; font-weight: 900; text-transform: uppercase;
+    font-size: 132px; line-height: .95; letter-spacing: .005em; color: #fff;
+    text-shadow: 0 6px 0 var(--yellow), 0 12px 0 #b37a00, 0 24px 40px rgba(0,0,0,.6);
   }
   .tagline {
     font-weight: 500; font-size: 34px; letter-spacing: .04em; color: #f6d9b8;
   }
   .tagline span { color: var(--yellow); padding: 0 10px; }
+  .tagline { font-weight: 700; }
 
   .wings { position: absolute; left: 50%; transform: translateX(-50%); }
   .wings img { width: 100%; display: block; filter: drop-shadow(0 30px 40px rgba(0,0,0,.5)); }
@@ -80,11 +82,11 @@
     filter: drop-shadow(0 14px 22px rgba(0,0,0,.5));
   }
   .price .burst { position: absolute; inset: 0; background: var(--yellow); }
-  .price .burst.inner { inset: 22px; background: #ffd65e; border-radius: 50%; border: 4px dashed rgba(158,34,8,.35); }
-  .price .txt { position: relative; color: var(--sauce-dark); line-height: 1; }
-  .price .num { font-family: 'Unbounded'; font-weight: 900; font-size: 56px; letter-spacing: -.03em; display: block; white-space: nowrap; }
-  .price .num small { font-size: 46px; font-family: 'Rubik'; font-weight: 800; }
-  .price .per { font-weight: 800; font-size: 34px; text-transform: uppercase; display: block; margin-top: 8px; color: #3a1004; }
+  .price .burst.inner { inset: 22px; background: #ffc93a; border-radius: 50%; border: 4px dashed rgba(45,9,0,.3); }
+  .price .txt { position: relative; color: var(--brown); line-height: 1; }
+  .price .num { font-family: 'Rubik'; font-weight: 900; font-size: 72px; letter-spacing: -.02em; display: block; white-space: nowrap; }
+  .price .num small { font-size: 58px; }
+  .price .per { font-weight: 800; font-size: 34px; text-transform: uppercase; display: block; margin-top: 6px; color: #fff; background: var(--sauce); padding: 6px 16px 8px; border-radius: 12px; transform: rotate(3deg); }
 
   /* вкусы */
   .flavors { display: flex; flex-wrap: wrap; justify-content: center; gap: 14px 16px; padding: 0 60px; }
@@ -105,8 +107,8 @@
   }
   .ny .tree { position: absolute; left: 26px; top: 50%; transform: translateY(-50%); width: 104px; }
   .ny h3 {
-    font-family: 'Unbounded'; font-weight: 900; text-transform: uppercase; color: var(--gold);
-    font-size: 40px; line-height: 1.05; letter-spacing: .01em;
+    font-family: 'Rubik'; font-weight: 900; text-transform: uppercase; color: var(--gold);
+    font-size: 46px; line-height: 1.05; letter-spacing: .01em;
   }
   .ny p { font-weight: 500; font-size: 30px; line-height: 1.25; margin-top: 8px; color: #eaf6ee; }
   .ny p b { color: #fff; font-weight: 800; background: var(--sauce); padding: 0 10px; border-radius: 8px; }
@@ -117,40 +119,40 @@
   /* подвал */
   .footer {
     position: absolute; left: 0; right: 0; bottom: 0; height: 120px;
-    background: var(--sauce);
-    display: flex; align-items: center; justify-content: center; gap: 34px;
-    color: #fff; font-weight: 800;
+    background: var(--yellow);
+    display: flex; align-items: center; justify-content: center; gap: 30px;
+    color: var(--brown); font-weight: 800;
   }
-  .footer .wa { display: flex; align-items: center; gap: 16px; font-size: 44px; letter-spacing: .01em; }
+  .footer .wa { display: flex; align-items: center; gap: 16px; font-size: 40px; letter-spacing: .01em; }
   .footer .wa svg { width: 52px; height: 52px; }
-  .footer .city { font-size: 30px; font-weight: 700; padding: 10px 20px; border-radius: 14px; background: rgba(0,0,0,.18); }
+  .footer .city { font-size: 30px; font-weight: 800; padding: 10px 20px; border-radius: 14px; background: var(--brown); color: var(--yellow); white-space: nowrap; }
   .footer .homemade { font-size: 26px; font-weight: 700; opacity: .9; }
 
   /* ===== раскладка: пост 1080×1350 ===== */
-  .post .logo { top: 26px; }
-  .post .kicker { top: 232px; }
-  .post .title { top: 302px; }
-  .post .tagline { top: 428px; }
-  .post .wings { top: 492px; width: 880px; left: 47%; }
-  .post .price { right: 34px; top: 470px; }
-  .post .flavors-wrap { top: 948px; }
-  .post .ny { top: 1042px; }
+  .post .logo { top: 16px; }
+  .post .kicker { top: 282px; }
+  .post .title { top: 342px; }
+  .post .tagline { top: 478px; }
+  .post .wings { top: 530px; width: 830px; left: 45%; }
+  .post .price { right: 30px; top: 506px; width: 290px; height: 290px; }
+  .post .flavors-wrap { top: 956px; }
+  .post .ny { top: 1044px; }
   .post .footer { height: 110px; }
 
   /* ===== раскладка: сторис / статус 1080×1920 ===== */
   /* верх ~200px и низ ~200px в сторис закрывает интерфейс — там только декор */
   .story .drip { height: 230px; }
   .story .drip.bottom { top: auto; bottom: 0; height: 200px; transform: scaleY(-1); }
-  .story .logo { top: 186px; width: 196px; height: 196px; }
-  .story .kicker { top: 408px; font-size: 84px; }
-  .story .title { top: 478px; font-size: 118px; }
-  .story .tagline { top: 616px; font-size: 36px; }
-  .story .wings { top: 690px; width: 960px; left: 48%; }
-  .story .price { right: 26px; top: 640px; width: 310px; height: 310px; }
-  .story .flavors-wrap { top: 1170px; }
-  .story .ny { top: 1318px; }
-  .story .events-wrap { top: 1528px; }
-  .story .footer { bottom: auto; top: 1630px; left: 80px; right: 80px; height: 112px; border-radius: 28px;
+  .story .logo { top: 156px; width: 300px; }
+  .story .kicker { top: 466px; font-size: 84px; }
+  .story .title { top: 534px; font-size: 140px; }
+  .story .tagline { top: 684px; font-size: 36px; }
+  .story .wings { top: 738px; width: 900px; left: 46%; }
+  .story .price { right: 22px; top: 700px; width: 300px; height: 300px; }
+  .story .flavors-wrap { top: 1196px; }
+  .story .ny { top: 1336px; }
+  .story .events-wrap { top: 1548px; }
+  .story .footer { bottom: auto; top: 1660px; left: 80px; right: 80px; height: 112px; border-radius: 28px;
     box-shadow: 0 14px 30px rgba(0,0,0,.45); border: 3px solid var(--yellow); }
 </style>
 </head>
@@ -234,12 +236,12 @@
 
 <script>
   /* ====== Данные: поменяйте здесь ====== */
-  const PHONE = '+7 (___) ___-__-__';   // номер WhatsApp
+  const PHONE = '';                     // номер WhatsApp, например '+7 701 123 45 67'; пусто — будет «Предзаказ в WhatsApp»
   const CITY  = 'г. Шу';
   const LOGO  = 'logo.png';             // положите файл логотипа рядом с index.html
 
   /* телефон и город */
-  document.querySelectorAll('.phone').forEach(e => e.textContent = PHONE);
+  document.querySelectorAll('.phone').forEach(e => e.textContent = PHONE || 'Предзаказ в WhatsApp');
   document.querySelectorAll('.city').forEach(e => e.textContent = CITY);
 
   /* логотип: если файла нет — текстовая заглушка */
@@ -293,8 +295,8 @@
 
   /* иконка WhatsApp (простая) */
   document.querySelectorAll('.wa svg').forEach(svg => svg.innerHTML = `
-    <path d="M16 3C9 3 3.3 8.6 3.3 15.6c0 2.5.7 4.8 2 6.8L3.6 29l6.8-1.7c1.8 1 3.9 1.6 6 1.6 7 0 12.6-5.7 12.6-12.6S23 3 16 3z" fill="#fff"/>
-    <path d="M12 9.6c-.3-.6-.6-.6-.9-.6h-.8c-.3 0-.7.1-1 .5s-1.4 1.3-1.4 3.2 1.4 3.7 1.6 4c.2.3 2.7 4.3 6.7 5.9 3.3 1.3 4 1 4.7.9.7-.1 2.3-.9 2.6-1.9.3-.9.3-1.7.2-1.9-.1-.2-.4-.3-.8-.5l-2.7-1.3c-.4-.1-.6-.2-.9.2-.3.4-1 1.3-1.2 1.5-.2.3-.4.3-.8.1-.4-.2-1.7-.6-3.2-2-1.2-1-2-2.3-2.2-2.7-.2-.4 0-.6.2-.8l.6-.7c.2-.2.3-.4.4-.7.1-.3.1-.5 0-.7l-1.1-2.5z" fill="#e5441a"/>`);
+    <path d="M16 3C9 3 3.3 8.6 3.3 15.6c0 2.5.7 4.8 2 6.8L3.6 29l6.8-1.7c1.8 1 3.9 1.6 6 1.6 7 0 12.6-5.7 12.6-12.6S23 3 16 3z" fill="#2d0900"/>
+    <path d="M12 9.6c-.3-.6-.6-.6-.9-.6h-.8c-.3 0-.7.1-1 .5s-1.4 1.3-1.4 3.2 1.4 3.7 1.6 4c.2.3 2.7 4.3 6.7 5.9 3.3 1.3 4 1 4.7.9.7-.1 2.3-.9 2.6-1.9.3-.9.3-1.7.2-1.9-.1-.2-.4-.3-.8-.5l-2.7-1.3c-.4-.1-.6-.2-.9.2-.3.4-1 1.3-1.2 1.5-.2.3-.4.3-.8.1-.4-.2-1.7-.6-3.2-2-1.2-1-2-2.3-2.2-2.7-.2-.4 0-.6.2-.8l.6-.7c.2-.2.3-.4.4-.7.1-.3.1-.5 0-.7l-1.1-2.5z" fill="#fdb604"/>`);
 
   /* снежинки (детерминированно) */
   document.querySelectorAll('.snow').forEach((box, k) => {
