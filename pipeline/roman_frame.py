@@ -85,13 +85,42 @@ def travertine():
     mix3 = nt.nodes.new("ShaderNodeMix"); mix3.data_type = "RGBA"
     L(S(pt.outputs, "Result"), S(mix3.inputs, "Factor", "VALUE")); L(S(mix2.outputs, "Result", "RGBA"), S(mix3.inputs, "A", "RGBA"))
     S(mix3.inputs, "B", "RGBA").default_value = lin((240, 226, 200))
-    L(S(mix3.outputs, "Result", "RGBA"), S(b.inputs, "Base Color"))
+    # потёки от дождя: вытянутые по вертикали тёмные серые полосы
+    mpr = nt.nodes.new("ShaderNodeMapping"); mpr.inputs["Scale"].default_value = (7.0, 0.35, 7.0); L(co, mpr.inputs[0])
+    rain = nt.nodes.new("ShaderNodeTexNoise"); S(rain.inputs, "Scale").default_value = 2.2; S(rain.inputs, "Detail").default_value = 5; L(S(mpr.outputs, "Vector"), S(rain.inputs, "Vector"))
+    rr = nt.nodes.new("ShaderNodeMapRange"); L(S(rain.outputs, "Factor"), S(rr.inputs, "Value"))
+    S(rr.inputs, "From Min").default_value = 0.55; S(rr.inputs, "From Max").default_value = 0.8; S(rr.inputs, "To Min").default_value = 0; S(rr.inputs, "To Max").default_value = 0.3
+    mixr = nt.nodes.new("ShaderNodeMix"); mixr.data_type = "RGBA"; mixr.blend_type = "MULTIPLY"
+    L(S(rr.outputs, "Result"), S(mixr.inputs, "Factor", "VALUE")); L(S(mix3.outputs, "Result", "RGBA"), S(mixr.inputs, "A", "RGBA"))
+    S(mixr.inputs, "B", "RGBA").default_value = lin((120, 116, 108))
+    # лишайник: редкие охристые и серо-зелёные пятна
+    lv = nt.nodes.new("ShaderNodeTexVoronoi"); S(lv.inputs, "Scale").default_value = 7.0; L(co, S(lv.inputs, "Vector"))
+    ln = nt.nodes.new("ShaderNodeTexNoise"); S(ln.inputs, "Scale").default_value = 1.4; L(co, S(ln.inputs, "Vector"))
+    lm = nt.nodes.new("ShaderNodeMapRange"); L(S(lv.outputs, "Distance"), S(lm.inputs, "Value"))
+    S(lm.inputs, "From Min").default_value = 0.08; S(lm.inputs, "From Max").default_value = 0.22; S(lm.inputs, "To Min").default_value = 1; S(lm.inputs, "To Max").default_value = 0
+    lg = nt.nodes.new("ShaderNodeMapRange"); L(S(ln.outputs, "Factor"), S(lg.inputs, "Value"))
+    S(lg.inputs, "From Min").default_value = 0.58; S(lg.inputs, "From Max").default_value = 0.68
+    lk = nt.nodes.new("ShaderNodeMath"); lk.operation = "MULTIPLY"; L(S(lm.outputs, "Result"), lk.inputs[0]); L(S(lg.outputs, "Result"), lk.inputs[1])
+    lc = nt.nodes.new("ShaderNodeMix"); lc.data_type = "RGBA"
+    L(S(lk.outputs, "Value"), S(lc.inputs, "Factor", "VALUE")); L(S(mixr.outputs, "Result", "RGBA"), S(lc.inputs, "A", "RGBA"))
+    S(lc.inputs, "B", "RGBA").default_value = lin((168, 140, 84))
+    # мох в глубоких углублениях
+    mo = nt.nodes.new("ShaderNodeMapRange"); L(S(ao.outputs, "AO"), S(mo.inputs, "Value"))
+    S(mo.inputs, "From Min").default_value = 0.25; S(mo.inputs, "From Max").default_value = 0.6; S(mo.inputs, "To Min").default_value = 0.6; S(mo.inputs, "To Max").default_value = 0
+    mn = nt.nodes.new("ShaderNodeTexNoise"); S(mn.inputs, "Scale").default_value = 4.0; L(co, S(mn.inputs, "Vector"))
+    mk = nt.nodes.new("ShaderNodeMath"); mk.operation = "MULTIPLY"; L(S(mo.outputs, "Result"), mk.inputs[0]); L(S(mn.outputs, "Factor"), mk.inputs[1])
+    mc = nt.nodes.new("ShaderNodeMix"); mc.data_type = "RGBA"
+    L(S(mk.outputs, "Value"), S(mc.inputs, "Factor", "VALUE")); L(S(lc.outputs, "Result", "RGBA"), S(mc.inputs, "A", "RGBA"))
+    S(mc.inputs, "B", "RGBA").default_value = lin((70, 78, 44))
+    L(S(mc.outputs, "Result", "RGBA"), S(b.inputs, "Base Color"))
+    # шероховатость: потёки и мох матовее
+    rgh = nt.nodes.new("ShaderNodeMath"); rgh.operation = "MULTIPLY_ADD"; L(S(rr.outputs, "Result"), rgh.inputs[0]); rgh.inputs[1].default_value = 0.3; rgh.inputs[2].default_value = 0.66
+    L(S(rgh.outputs, "Value"), S(b.inputs, "Roughness"))
     # рельеф: поры + мелкая шероховатость камня
     rough = nt.nodes.new("ShaderNodeTexNoise"); S(rough.inputs, "Scale").default_value = 38; S(rough.inputs, "Detail").default_value = 10; L(co, S(rough.inputs, "Vector"))
     hb = nt.nodes.new("ShaderNodeMath"); hb.operation = "SUBTRACT"; L(S(rough.outputs, "Factor"), hb.inputs[0]); L(S(pr.outputs, "Result"), hb.inputs[1])
-    bump = nt.nodes.new("ShaderNodeBump"); S(bump.inputs, "Strength").default_value = 0.35; S(bump.inputs, "Distance").default_value = 0.02
+    bump = nt.nodes.new("ShaderNodeBump"); S(bump.inputs, "Strength").default_value = 0.55; S(bump.inputs, "Distance").default_value = 0.03
     L(S(hb.outputs, "Value"), S(bump.inputs, "Height")); L(S(bump.outputs, "Normal"), S(b.inputs, "Normal"))
-    S(b.inputs, "Roughness").default_value = 0.72
     return m
 
 
@@ -102,15 +131,32 @@ def link(ob):
     sc.collection.objects.link(ob); return ob
 
 
-def box(name, x0, x1, y0, y1, z0, z1, bevel=0.025, mat=STONE):
+TEX_BIG = bpy.data.textures.new("erodeBig", "CLOUDS"); TEX_BIG.noise_scale = 0.55; TEX_BIG.noise_depth = 4
+TEX_FINE = bpy.data.textures.new("erodeFine", "CLOUDS"); TEX_FINE.noise_scale = 0.07; TEX_FINE.noise_depth = 2
+TEX_CHIP = bpy.data.textures.new("chips", "VORONOI"); TEX_CHIP.noise_scale = 0.18
+
+def box(name, x0, x1, y0, y1, z0, z1, bevel=0.025, mat=STONE, erode=1.0):
     me = bpy.data.meshes.new(name); bm = bmesh.new()
     bmesh.ops.create_cube(bm, size=1.0)
     bmesh.ops.scale(bm, vec=(x1 - x0, y1 - y0, z1 - z0), verts=bm.verts)
     bmesh.ops.translate(bm, vec=((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2), verts=bm.verts)
+    if erode:   # сетка ~0.07: смещению есть что двигать, рёбра становятся неровными, как у старого камня
+        step = 0.07
+        for axis, lo, hi in ((0, x0, x1), (1, y0, y1), (2, z0, z1)):
+            n = int((hi - lo) / step)
+            for k in range(1, n):
+                co = [0, 0, 0]; co[axis] = lo + (hi - lo) * k / n
+                no = [0, 0, 0]; no[axis] = 1
+                geom = bm.verts[:] + bm.edges[:] + bm.faces[:]
+                bmesh.ops.bisect_plane(bm, geom=geom, plane_co=co, plane_no=no)
     bm.to_mesh(me); bm.free()
     ob = link(bpy.data.objects.new(name, me)); ob.data.materials.append(mat)
     if bevel:
-        bv = ob.modifiers.new("b", "BEVEL"); bv.width = bevel; bv.segments = 3; bv.limit_method = "ANGLE"
+        bv = ob.modifiers.new("b", "BEVEL"); bv.width = bevel * 1.6; bv.segments = 2; bv.limit_method = "ANGLE"
+    if erode:
+        for tex, st in ((TEX_BIG, 0.045 * erode), (TEX_FINE, 0.012 * erode), (TEX_CHIP, -0.02 * erode)):
+            d = ob.modifiers.new("disp", "DISPLACE"); d.texture = tex; d.strength = st; d.mid_level = 0.5; d.texture_coords = "GLOBAL"
+    for p in me.polygons: p.use_smooth = False
     return ob
 
 
@@ -213,30 +259,28 @@ if a.sub:
 
 # ---------- плющ: стебли (кривые) и листья
 leaf_mats = []
-for i, col in enumerate([(38, 72, 30), (52, 90, 36), (70, 104, 40), (30, 58, 26)]):
+for i, col in enumerate([(22, 44, 18), (30, 58, 24), (40, 70, 28), (26, 50, 20), (52, 78, 32), (122, 112, 46), (96, 66, 34)]):
     m = bpy.data.materials.new(f"leaf{i}"); m.use_nodes = True
-    bsdf = m.node_tree.nodes["Principled BSDF"]
-    S(bsdf.inputs, "Base Color").default_value = lin(col); S(bsdf.inputs, "Roughness").default_value = 0.38
+    nt = m.node_tree; bsdf = nt.nodes["Principled BSDF"]
+    S(bsdf.inputs, "Roughness").default_value = 0.3 if i < 5 else 0.55
+    S(bsdf.inputs, "Coat Weight").default_value = 0.45 if i < 5 else 0.0; S(bsdf.inputs, "Coat Roughness").default_value = 0.15
     try:
-        S(bsdf.inputs, "Subsurface Weight").default_value = 0.12; S(bsdf.inputs, "Subsurface Radius").default_value = (0.2, 0.5, 0.1)
+        S(bsdf.inputs, "Subsurface Weight").default_value = 0.15; S(bsdf.inputs, "Subsurface Radius").default_value = (0.15, 0.4, 0.08)
     except KeyError:
         pass
-    S(bsdf.inputs, "Coat Weight").default_value = 0.25
-    nt = m.node_tree; tcl = nt.nodes.new("ShaderNodeTexCoord")
-    wv = nt.nodes.new("ShaderNodeTexWave"); wv.wave_type = "BANDS"; S(wv.inputs, "Scale").default_value = 3.0; S(wv.inputs, "Distortion").default_value = 2.0
-    nt.links.new(S(tcl.outputs, "Object"), S(wv.inputs, "Vector"))
-    vr = nt.nodes.new("ShaderNodeMapRange"); nt.links.new(S(wv.outputs, "Factor"), S(vr.inputs, "Value"))
-    S(vr.inputs, "From Min").default_value = 0.94; S(vr.inputs, "From Max").default_value = 1.0; S(vr.inputs, "To Min").default_value = 0; S(vr.inputs, "To Max").default_value = 0.16
     oi = nt.nodes.new("ShaderNodeObjectInfo")
     cr2 = nt.nodes.new("ShaderNodeValToRGB"); nt.links.new(S(oi.outputs, "Random"), S(cr2.inputs, "Factor"))
-    cr2.color_ramp.elements[0].color = lin(tuple(int(c * 0.75) for c in col)); cr2.color_ramp.elements[1].color = lin(tuple(min(255, int(c * 1.35)) for c in col))
-    mx = nt.nodes.new("ShaderNodeMix"); mx.data_type = "RGBA"
-    nt.links.new(S(vr.outputs, "Result"), S(mx.inputs, "Factor", "VALUE")); nt.links.new(S(cr2.outputs, "Color"), S(mx.inputs, "A", "RGBA"))
-    S(mx.inputs, "B", "RGBA").default_value = lin((150, 170, 110))
-    nt.links.new(S(mx.outputs, "Result", "RGBA"), S(bsdf.inputs, "Base Color"))
+    cr2.color_ramp.elements[0].color = lin(tuple(int(c * 0.8) for c in col)); cr2.color_ramp.elements[1].color = lin(tuple(min(255, int(c * 1.25)) for c in col))
+    nt.links.new(S(cr2.outputs, "Color"), S(bsdf.inputs, "Base Color"))
+    # жилки рельефом (а не цветными полосами)
+    tcl = nt.nodes.new("ShaderNodeTexCoord")
+    vv = nt.nodes.new("ShaderNodeTexVoronoi"); vv.feature = "DISTANCE_TO_EDGE"; S(vv.inputs, "Scale").default_value = 5.0
+    nt.links.new(S(tcl.outputs, "Object"), S(vv.inputs, "Vector"))
+    bp = nt.nodes.new("ShaderNodeBump"); S(bp.inputs, "Strength").default_value = 0.25; S(bp.inputs, "Distance").default_value = 0.01
+    nt.links.new(S(vv.outputs, "Distance"), S(bp.inputs, "Height")); nt.links.new(S(bp.outputs, "Normal"), S(bsdf.inputs, "Normal"))
     leaf_mats.append(m)
 stem_mat = bpy.data.materials.new("stem"); stem_mat.use_nodes = True
-S(stem_mat.node_tree.nodes["Principled BSDF"].inputs, "Base Color").default_value = lin((70, 52, 34))
+S(stem_mat.node_tree.nodes["Principled BSDF"].inputs, "Base Color").default_value = lin((58, 42, 28))
 S(stem_mat.node_tree.nodes["Principled BSDF"].inputs, "Roughness").default_value = 0.7
 
 def leaf_mesh():
@@ -245,10 +289,10 @@ def leaf_mesh():
     outline = pts + [(-x, y) for (x, y) in reversed(pts[1:-1])]
     me = bpy.data.meshes.new("leaf"); bm = bmesh.new()
     c = bm.verts.new((0, 0.42, 0.04))
-    vs = [bm.verts.new((x, y, -0.09 * (x * x) * 3 + 0.02 * y)) for (x, y) in outline]
+    vs = [bm.verts.new((x, y, -0.16 * abs(x) - 0.12 * (y - 0.5) ** 2 + 0.03)) for (x, y) in outline]   # складка по средней жилке + изгиб
     for i in range(len(vs)):
         bm.faces.new((c, vs[i], vs[(i + 1) % len(vs)]))
-    bmesh.ops.subdivide_edges(bm, edges=bm.edges[:], cuts=1, use_grid_fill=True)
+    bmesh.ops.subdivide_edges(bm, edges=bm.edges[:], cuts=2, use_grid_fill=True)
     bm.normal_update(); bm.to_mesh(me); bm.free()
     for p in me.polygons: p.use_smooth = True
     return me
@@ -297,8 +341,9 @@ def leaves_along(pts, density=4, size=(0.22, 0.38), spill=0.0):
                 pos.x += random.uniform(0.15, 0.45) * (1 if pos.x < 0 else -1)
             ob = link(bpy.data.objects.new("Leaf", LEAF))
             ob.data.materials.append(leaf_mats[0])
-            ob.material_slots[0].link = "OBJECT"; ob.material_slots[0].material = random.choice(leaf_mats)
-            s = random.uniform(*size); ob.scale = (s, s, s)
+            ob.material_slots[0].link = "OBJECT"
+            r = random.random(); ob.material_slots[0].material = leaf_mats[5] if r < 0.07 else leaf_mats[6] if r < 0.1 else random.choice(leaf_mats[:5])
+            s = random.uniform(*size); ob.scale = (s * random.uniform(0.85, 1.1), s, s)
             ob.location = (pos.x, pos.y, surface_z(pos.x, pos.y) + random.uniform(0.04, 0.22))
             ob.rotation_euler = (random.uniform(-0.6, 0.6), random.uniform(-0.6, 0.6), random.uniform(0, math.tau))
             leaves += 1
@@ -314,8 +359,8 @@ v2b = wander((W / 2 - 0.2, -H / 2 + 0.45, 0.8), (-0.36, 0.02), 7, (0.8, W / 2, -
 v3 = wander((W / 2 - 0.1, H / 2 - 0.2, 0.95), (-0.3, -0.12), 5, (W / 2 - 2.6, W / 2, WY1 - 0.8, H / 2), surface_z, 0.5)
 for pts in (v1, v1b, v1c, v2, v2b, v3):
     vine(pts)
-leaves_along(v1, 6, (0.26, 0.44)); leaves_along(v1b, 6, (0.26, 0.44), spill=0.2); leaves_along(v1c, 7, (0.22, 0.38), spill=0.35)
-leaves_along(v2, 6, (0.26, 0.44), spill=0.18); leaves_along(v2b, 5, (0.24, 0.4)); leaves_along(v3, 6, (0.2, 0.34))
+leaves_along(v1, 4, (0.3, 0.56)); leaves_along(v1b, 4, (0.3, 0.56), spill=0.2); leaves_along(v1c, 5, (0.26, 0.48), spill=0.35)
+leaves_along(v2, 4, (0.3, 0.56), spill=0.18); leaves_along(v2b, 4, (0.28, 0.5)); leaves_along(v3, 4, (0.24, 0.44))
 print("leaves", leaves)
 
 # ---------- ловец теней в окне: тень рамки и листьев ложится на видео
@@ -324,13 +369,14 @@ bmesh.ops.scale(bm, vec=(WX1 - WX0, WY1 - WY0, 1), verts=bm.verts); bm.to_mesh(m
 catch = link(bpy.data.objects.new("Catcher", me)); catch.location = ((WX0 + WX1) / 2, (WY0 + WY1) / 2, 0.8); catch.is_shadow_catcher = True
 
 # ---------- свет: низкое тёплое солнце слева сверху + тёплое небо
-sun = bpy.data.lights.new("Sun", "SUN"); sun.energy = 5.2; sun.color = (1.0, 0.82, 0.6); sun.angle = math.radians(1.2)
+sun = bpy.data.lights.new("Sun", "SUN"); sun.energy = 6.5; sun.color = (1.0, 0.82, 0.6); sun.angle = math.radians(1.2)
 so = link(bpy.data.objects.new("Sun", sun)); so.rotation_euler = (math.radians(58), math.radians(-38), math.radians(-24))
 w = bpy.data.worlds.new("W"); sc.world = w; w.use_nodes = True
-bg = w.node_tree.nodes["Background"]; bg.inputs[0].default_value = (0.55, 0.45, 0.36, 1); bg.inputs[1].default_value = 0.42
+bg = w.node_tree.nodes["Background"]; bg.inputs[0].default_value = (0.58, 0.47, 0.36, 1); bg.inputs[1].default_value = 0.36   # тёплое заполнение (небо давало синий камень)
 
-cd = bpy.data.cameras.new("C"); cd.type = "ORTHO"; cd.ortho_scale = H; cd.sensor_fit = "VERTICAL"
-cam = link(bpy.data.objects.new("C", cd)); sc.camera = cam; cam.location = (0, 0, 30)
+D = 24.0
+cd = bpy.data.cameras.new("C"); cd.sensor_fit = "VERTICAL"; cd.sensor_height = 36.0; cd.lens = 18.0 * (D - 0.5) / (H / 2)
+cam = link(bpy.data.objects.new("C", cd)); sc.camera = cam; cam.location = (0, 0, D)
 
 sc.render.filepath = os.path.abspath(a.out)
 bpy.ops.render.render(write_still=True)
