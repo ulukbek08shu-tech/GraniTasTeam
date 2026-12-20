@@ -488,6 +488,11 @@ def build_props(name, preview=False):
             if ins.get("sticker"): x["sticker"] = {"text": ins["sticker"]["text"], "t": rel(ins["sticker"].get("at", ins["at"]))}
             if ins.get("retouch"): x["retouch"] = rel(ins["retouch"])
             if ins.get("out"): x["out"] = rel(ins["out"])
+        if x.get("type") == "zoomcard":  # уход в карточку с лучами: надписи на своих словах
+            rel = lambda v: max(0.0, at(v) - x["start"])
+            for kk in ("head", "script"):
+                if ins.get(kk): x[kk] = {"text": ins[kk]["text"], "t": rel(ins[kk]["at"])}
+            if ins.get("out"): x["out"] = rel(ins["out"])
         if x.get("type") == "pick":     # карточки над головой + курсор: всё по словам, лицо — по трекингу scene.json
             rel = lambda v: max(0.0, at(v) - x["start"])
             x["items"] = [{"src": it["src"], "label": it["label"], "t": rel(it["at"])} for it in ins.get("items", [])]
@@ -542,7 +547,12 @@ def build_props(name, preview=False):
     if cr.get("sfx", {}).get("auto", True):
         if cr.get("title", {}).get("text"): sfx.append({"t": 0.05, "name": "whoosh", "vol": 0.55})
         for x in inserts:
-            if x.get("type") in ("mood", "scene", "icons", "checks", "cta", "cover", "ring", "pick"): nm = None
+            if x.get("type") in ("mood", "scene", "icons", "checks", "cta", "cover", "ring", "pick", "zoomcard"): nm = None
+            if x.get("type") == "zoomcard":
+                sfx.append({"t": x["start"], "name": "whoosh_down", "vol": 0.4})
+                if x.get("head"): sfx.append({"t": x["start"] + x["head"]["t"], "name": "boom", "vol": 0.25})
+                if x.get("script"): sfx.append({"t": x["start"] + x["script"]["t"], "name": "sparkle", "vol": 0.3})
+                sfx.append({"t": x["start"] + x.get("out", x["duration"] - 0.45), "name": "whoosh", "vol": 0.4})
             if x.get("type") == "pick":
                 for it in x["items"]: sfx.append({"t": x["start"] + it["t"] + 0.05, "name": "pop_high", "vol": 0.3})
                 if x.get("click"):

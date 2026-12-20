@@ -11,13 +11,14 @@ import { BrollLayer, BrollItem } from "./Broll";
 import { MagazineCover } from "./CoverFx";
 import { CardRing } from "./RingFx";
 import { CursorPick } from "./PickFx";
+import { ZoomCard } from "./RaysFx";
 import { ChecksCard, CtaCard, CheckItem, CompareSlider, IconCards, IconItem, TextScene, SceneWord, MoodGrade } from "./ExpertFx";
 
 // ------------------------------------------------------------------ types
 type Word = { text: string; start: number; end: number; hl: boolean };
 type Page = { start: number; end: number; words: Word[] };
 type Insert = {
-  type: "image" | "text" | "number" | "list" | "emoji" | "checks" | "cta" | "compare" | "icons" | "scene" | "mood" | "cover" | "ring" | "pick";
+  type: "image" | "text" | "number" | "list" | "emoji" | "checks" | "cta" | "compare" | "icons" | "scene" | "mood" | "cover" | "ring" | "pick" | "zoomcard";
   start: number; duration: number;
   src?: string; layout?: "full" | "top" | "pip"; caption?: string;
   text?: string; sub?: string; value?: string; prefix?: string; suffix?: string; label?: string;
@@ -423,6 +424,12 @@ const InsertView: React.FC<{ ins: Insert; p: MontageProps; durF: number; cam?: n
       const k = Math.max(p.width / p.srcW, p.height / p.srcH), w = p.srcW * k, h = p.srcH * k;
       const pl = { left: (p.width - w) * p.focusX, top: (p.height - h) * Math.min(1, Math.max(0, p.focusY)), w, h };
       return <MagazineCover c={ins as any} durF={durF} fg={p.fgSrc} startF={Math.round(ins.start * p.fps)} pl={pl} />;
+    }
+    case "zoomcard": {
+      if (!p.video) return null;
+      const k = Math.max(p.width / p.srcW, p.height / p.srcH), w = p.srcW * k, h = p.srcH * k;
+      const pl = { left: (p.width - w) * p.focusX, top: (p.height - h) * Math.min(1, Math.max(0, p.focusY)), w, h };
+      return <ZoomCard c={ins as any} durF={durF} video={p.video} startF={Math.round(ins.start * p.fps)} pl={pl} cam={cam} origin={`${p.focusX * 100}% ${p.focusY * 100}%`} />;
     }
     case "pick": return <CursorPick c={ins as any} durF={durF} dir={`${p.jobDir}/fx/pick`} cam={cam} />;
     case "ring": {
