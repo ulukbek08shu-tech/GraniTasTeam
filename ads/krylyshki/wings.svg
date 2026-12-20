@@ -1,0 +1,127 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="20 150 860 420" width="860" height="420">
+  <defs>
+    <!-- хрустящая корочка: шум + рельефное освещение -->
+    <filter id="crust" x="-10%" y="-10%" width="120%" height="120%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.09" numOctaves="4" seed="7" result="noise"/>
+      <feDisplacementMap in="SourceGraphic" in2="noise" scale="14" xChannelSelector="R" yChannelSelector="G" result="bumpy"/>
+      <feTurbulence type="fractalNoise" baseFrequency="0.16" numOctaves="3" seed="3" result="noise2"/>
+      <feDiffuseLighting in="noise2" surfaceScale="4.5" diffuseConstant="1.15" lighting-color="#fff3dc" result="light">
+        <feDistantLight azimuth="235" elevation="48"/>
+      </feDiffuseLighting>
+      <feComposite in="light" in2="bumpy" operator="arithmetic" k1="1.05" k2="0" k3="0" k4="0" result="lit"/>
+      <feComposite in="lit" in2="bumpy" operator="in" result="crust"/>
+      <feGaussianBlur in="bumpy" stdDeviation="9" result="soft"/>
+      <feOffset in="soft" dx="0" dy="10" result="sh"/>
+      <feColorMatrix in="sh" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 .55 0" result="shadow"/>
+      <feMerge><feMergeNode in="shadow"/><feMergeNode in="crust"/></feMerge>
+    </filter>
+    <!-- блики соуса -->
+    <filter id="gloss" x="-20%" y="-20%" width="140%" height="140%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.09" numOctaves="4" seed="7" result="noise"/>
+      <feDisplacementMap in="SourceGraphic" in2="noise" scale="14" xChannelSelector="R" yChannelSelector="G"/>
+      <feGaussianBlur stdDeviation="1.4"/>
+    </filter>
+    <filter id="blur2"><feGaussianBlur stdDeviation="2"/></filter>
+    <filter id="plateShadow" x="-20%" y="-40%" width="140%" height="180%"><feGaussianBlur stdDeviation="18"/></filter>
+
+    <radialGradient id="fried" cx="40%" cy="35%" r="75%">
+      <stop offset="0" stop-color="#f0a23a"/>
+      <stop offset=".45" stop-color="#d0661c"/>
+      <stop offset=".8" stop-color="#9c3a0e"/>
+      <stop offset="1" stop-color="#6e2307"/>
+    </radialGradient>
+    <radialGradient id="saucy" cx="40%" cy="30%" r="80%">
+      <stop offset="0" stop-color="#f07a2a"/>
+      <stop offset=".5" stop-color="#c8350f"/>
+      <stop offset="1" stop-color="#7a1606"/>
+    </radialGradient>
+    <radialGradient id="plate" cx="50%" cy="45%" r="60%">
+      <stop offset="0" stop-color="#3a2a22"/>
+      <stop offset=".85" stop-color="#1c1411"/>
+      <stop offset="1" stop-color="#0d0908"/>
+    </radialGradient>
+    <linearGradient id="rim" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#5a4438"/><stop offset="1" stop-color="#140e0b"/>
+    </linearGradient>
+
+    <!-- плечевая часть (голень крыла) -->
+    <path id="drum" d="M18,92 C10,40 70,6 128,22 C168,33 196,58 232,70 C252,62 276,64 282,82 C292,92 290,112 276,118 C262,128 244,124 236,112 C200,122 168,150 120,158 C62,166 24,140 18,92 Z"/>
+    <!-- средняя часть (плоская) -->
+    <path id="flat" d="M14,84 C4,62 22,38 44,42 C80,22 150,18 214,30 C244,24 270,40 268,64 C286,84 270,116 244,114 C190,134 110,138 52,124 C26,132 4,110 14,84 Z"/>
+
+    <g id="wingDrum">
+      <use href="#drum" fill="url(#fried)" filter="url(#crust)"/>
+      <use href="#drum" fill="url(#saucy)" opacity=".55" filter="url(#gloss)"/>
+      <g fill="#fff6e6" opacity=".75" filter="url(#blur2)">
+        <ellipse cx="80" cy="48" rx="34" ry="7" transform="rotate(-14 80 48)"/>
+        <ellipse cx="170" cy="62" rx="22" ry="4" transform="rotate(18 170 62)"/>
+        <ellipse cx="262" cy="84" rx="8" ry="3"/>
+      </g>
+    </g>
+    <g id="wingFlat">
+      <use href="#flat" fill="url(#fried)" filter="url(#crust)"/>
+      <use href="#flat" fill="url(#saucy)" opacity=".55" filter="url(#gloss)"/>
+      <g fill="#fff6e6" opacity=".75" filter="url(#blur2)">
+        <ellipse cx="110" cy="40" rx="48" ry="6" transform="rotate(-4 110 40)"/>
+        <ellipse cx="226" cy="46" rx="16" ry="4" transform="rotate(12 226 46)"/>
+      </g>
+    </g>
+    <g id="sesame">
+      <ellipse rx="4.2" ry="2.2" fill="#fbecc8"/>
+    </g>
+    <g id="onion">
+      <rect x="-6" y="-3" width="12" height="6" rx="2" fill="#5bb33a"/>
+      <rect x="-3" y="-1" width="6" height="2" rx="1" fill="#c8f0a0" opacity=".7"/>
+    </g>
+  </defs>
+
+  <!-- тарелка -->
+  <ellipse cx="450" cy="420" rx="410" ry="150" fill="#000" opacity=".6" filter="url(#plateShadow)"/>
+  <ellipse cx="450" cy="390" rx="420" ry="170" fill="url(#rim)"/>
+  <ellipse cx="450" cy="382" rx="380" ry="146" fill="url(#plate)"/>
+  <!-- лужица соуса на тарелке -->
+  <path d="M190,400 C230,330 420,320 560,340 C690,358 720,420 640,450 C540,486 300,480 220,452 C180,438 176,420 190,400 Z" fill="#a52a0a" opacity=".85"/>
+  <path d="M260,410 C300,372 420,366 520,376" stroke="#ff9a5a" stroke-width="6" fill="none" opacity=".45" stroke-linecap="round" filter="url(#blur2)"/>
+
+  <!-- горка крылышек: нижний ряд -->
+  <use href="#wingFlat" transform="translate(110 330) rotate(-8)"/>
+  <use href="#wingDrum" transform="translate(470 352) rotate(6)"/>
+  <use href="#wingFlat" transform="translate(300 380) rotate(4) scale(.96)"/>
+  <!-- средний ряд -->
+  <use href="#wingDrum" transform="translate(170 250) rotate(-16) scale(1.02)"/>
+  <use href="#wingFlat" transform="translate(420 246) rotate(14)"/>
+  <!-- верх -->
+  <use href="#wingDrum" transform="translate(300 170) rotate(-4) scale(1.06)"/>
+
+  <!-- соусница -->
+  <g transform="translate(735 455)">
+    <ellipse cx="0" cy="40" rx="100" ry="30" fill="#000" opacity=".55" filter="url(#plateShadow)"/>
+    <path d="M-92,0 C-92,62 -60,78 0,78 C60,78 92,62 92,0 Z" fill="#efe6da"/>
+    <path d="M-92,0 C-92,62 -60,78 0,78 C60,78 92,62 92,0 Z" fill="#000" opacity=".12" transform="translate(30 0) scale(.7 1)"/>
+    <ellipse cx="0" cy="0" rx="92" ry="28" fill="#fbf6ef"/>
+    <ellipse cx="0" cy="3" rx="78" ry="21" fill="#c92e0c"/>
+    <ellipse cx="0" cy="3" rx="78" ry="21" fill="url(#saucy)" opacity=".7"/>
+    <ellipse cx="-26" cy="-4" rx="26" ry="5" fill="#ffd2b0" opacity=".7" filter="url(#blur2)"/>
+    <path d="M70,6 C76,22 74,40 80,50" stroke="#c92e0c" stroke-width="9" stroke-linecap="round" fill="none"/>
+  </g>
+
+  <!-- кунжут и зелёный лук -->
+  <g>
+    <use href="#sesame" transform="translate(360 210) rotate(20)"/>
+    <use href="#sesame" transform="translate(400 232) rotate(-30)"/>
+    <use href="#sesame" transform="translate(250 300) rotate(60)"/>
+    <use href="#sesame" transform="translate(540 300) rotate(10)"/>
+    <use href="#sesame" transform="translate(600 330) rotate(-50)"/>
+    <use href="#sesame" transform="translate(470 286) rotate(80)"/>
+    <use href="#sesame" transform="translate(200 382) rotate(-10)"/>
+    <use href="#sesame" transform="translate(380 418) rotate(40)"/>
+    <use href="#sesame" transform="translate(660 400) rotate(0)"/>
+    <use href="#sesame" transform="translate(320 250) rotate(-70)"/>
+    <use href="#onion" transform="translate(420 200) rotate(25)"/>
+    <use href="#onion" transform="translate(300 282) rotate(-40)"/>
+    <use href="#onion" transform="translate(560 270) rotate(70)"/>
+    <use href="#onion" transform="translate(500 380) rotate(10)"/>
+    <use href="#onion" transform="translate(240 410) rotate(-15)"/>
+    <use href="#onion" transform="translate(640 360) rotate(50)"/>
+  </g>
+</svg>
