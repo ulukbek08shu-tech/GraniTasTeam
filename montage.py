@@ -488,6 +488,29 @@ def build_props(name, preview=False):
             if ins.get("sticker"): x["sticker"] = {"text": ins["sticker"]["text"], "t": rel(ins["sticker"].get("at", ins["at"]))}
             if ins.get("retouch"): x["retouch"] = rel(ins["retouch"])
             if ins.get("out"): x["out"] = rel(ins["out"])
+        rel = lambda v, x=x: max(0.0, at(v) - x["start"])
+        if x.get("type") == "shatter":   # стоп-кадры начала/конца перехода из cut.mp4
+            fxd = os.path.join(PUBLIC, "jobs", name, "fx", "shatter"); os.makedirs(fxd, exist_ok=True)
+            cutp = os.path.join(WORK, name, "cut.mp4")
+            for key, tt in (("a", x["start"]), ("b", x["start"] + x["duration"] - 1 / 30)):
+                if ins.get(key, True) is False: x[key] = None; continue
+                fn = f"{int(round(tt * 1000))}_{key}.jpg"; fp = os.path.join(fxd, fn)
+                if not os.path.exists(fp) or os.path.getmtime(fp) < os.path.getmtime(cutp):
+                    subprocess.run(["ffmpeg", "-v", "error", "-y", "-ss", f"{tt:.3f}", "-i", cutp, "-frames:v", "1", "-q:v", "2", fp], check=True)
+                x[key] = f"jobs/{name}/fx/shatter/{fn}"
+        if x.get("type") == "scanner":
+            mp = os.path.join(PUBLIC, "jobs", name, "fx", "scan", "meta.json")
+            x["meta"] = json.load(open(mp)) if os.path.exists(mp) else None
+            x["callouts"] = [{"key": c["key"], "text": c["text"], "t": rel(c["at"])} for c in ins.get("callouts", [])]
+        if x.get("type") == "transform":
+            ps = ins.get("pairs", [])
+            x["pairs"] = []
+            for j, pr in enumerate(ps):
+                t0 = rel(pr["at"]); t1 = rel(ps[j + 1]["at"]) if j + 1 < len(ps) else x["duration"]
+                x["pairs"].append({**{k: v for k, v in pr.items() if k != "at"}, "t": t0, "d": t1 - t0})
+        if x.get("type") == "dims":
+            x["dims"] = [{**{k: v for k, v in d.items() if k != "at"}, "t": rel(d["at"])} for d in ins.get("dims", [])]
+            if ins.get("edgeAt"): x["edgeT"] = rel(ins["edgeAt"])
         if x.get("type") == "zoomcard":  # уход в карточку с лучами: надписи на своих словах
             rel = lambda v: max(0.0, at(v) - x["start"])
             for kk in ("head", "script"):
@@ -547,7 +570,17 @@ def build_props(name, preview=False):
     if cr.get("sfx", {}).get("auto", True):
         if cr.get("title", {}).get("text"): sfx.append({"t": 0.05, "name": "whoosh", "vol": 0.55})
         for x in inserts:
-            if x.get("type") in ("mood", "scene", "icons", "checks", "cta", "cover", "ring", "pick", "zoomcard"): nm = None
+            if x.get("type") in ("mood", "scene", "icons", "checks", "cta", "cover", "ring", "pick", "zoomcard", "shatter", "macro", "scanner", "transform", "dims"): nm = None
+            if x.get("type") == "shatter": sfx += [{"t": x["start"], "name": "glitch", "vol": 0.3}, {"t": x["start"] + 0.05, "name": "whoosh", "vol": 0.4}]
+            if x.get("type") == "macro": sfx += [{"t": x["start"], "name": "riser", "vol": 0.22}, {"t": x["start"] + x["duration"] * 0.8, "name": "click", "vol": 0.35}]
+            if x.get("type") == "scanner":
+                sfx.append({"t": x["start"] + 0.1, "name": "riser", "vol": 0.25})
+                for cc in x.get("callouts", []): sfx.append({"t": x["start"] + cc["t"], "name": "pop_high", "vol": 0.3})
+            if x.get("type") == "transform":
+                for pr in x.get("pairs", []): sfx += [{"t": x["start"] + pr["t"], "name": "pop", "vol": 0.3}, {"t": x["start"] + pr["t"] + pr["d"] * 0.3, "name": "whoosh", "vol": 0.35}]
+            if x.get("type") == "dims":
+                for d in x.get("dims", []): sfx.append({"t": x["start"] + d["t"], "name": "swipe", "vol": 0.3})
+                if x.get("edgeT") is not None: sfx.append({"t": x["start"] + x["edgeT"], "name": "sparkle", "vol": 0.25})
             if x.get("type") == "zoomcard":
                 sfx.append({"t": x["start"], "name": "whoosh_down", "vol": 0.4})
                 if x.get("head"): sfx.append({"t": x["start"] + x["head"]["t"], "name": "boom", "vol": 0.25})

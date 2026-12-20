@@ -12,13 +12,15 @@ import { MagazineCover } from "./CoverFx";
 import { CardRing } from "./RingFx";
 import { CursorPick } from "./PickFx";
 import { ZoomCard } from "./RaysFx";
+import { Shatter } from "./ShatterFx";
+import { MacroHud, MaterialScanner, InteriorTransform, DimensionControl } from "./TechFx";
 import { ChecksCard, CtaCard, CheckItem, CompareSlider, IconCards, IconItem, TextScene, SceneWord, MoodGrade } from "./ExpertFx";
 
 // ------------------------------------------------------------------ types
 type Word = { text: string; start: number; end: number; hl: boolean };
 type Page = { start: number; end: number; words: Word[] };
 type Insert = {
-  type: "image" | "text" | "number" | "list" | "emoji" | "checks" | "cta" | "compare" | "icons" | "scene" | "mood" | "cover" | "ring" | "pick" | "zoomcard";
+  type: "image" | "text" | "number" | "list" | "emoji" | "checks" | "cta" | "compare" | "icons" | "scene" | "mood" | "cover" | "ring" | "pick" | "zoomcard" | "shatter" | "macro" | "scanner" | "transform" | "dims";
   start: number; duration: number;
   src?: string; layout?: "full" | "top" | "pip"; caption?: string;
   text?: string; sub?: string; value?: string; prefix?: string; suffix?: string; label?: string;
@@ -425,6 +427,12 @@ const InsertView: React.FC<{ ins: Insert; p: MontageProps; durF: number; cam?: n
       const pl = { left: (p.width - w) * p.focusX, top: (p.height - h) * Math.min(1, Math.max(0, p.focusY)), w, h };
       return <MagazineCover c={ins as any} durF={durF} fg={p.fgSrc} startF={Math.round(ins.start * p.fps)} pl={pl} />;
     }
+    case "shatter": return <Shatter a={(ins as any).a ?? null} b={(ins as any).b ?? null} durF={durF} cam={cam} origin={`${p.focusX * 100}% ${p.focusY * 100}%`} />;
+    case "macro": return <MacroHud durF={durF} label={(ins as any).label} zoom={(ins as any).zoom} video={(ins as any).src ? `${p.jobDir}/${(ins as any).src}` : undefined} vin={(ins as any).vin ?? 0} />;
+    case "scanner": return (ins as any).meta ? <MaterialScanner durF={durF} dir={`${p.jobDir}/fx/scan`} meta={(ins as any).meta} title={(ins as any).title} callouts={(ins as any).callouts ?? []} /> : null;
+    case "transform": return <InteriorTransform durF={durF} dir={`${p.jobDir}/fx/transform`} pairs={(ins as any).pairs ?? []} />;
+    case "dims": return <DimensionControl durF={durF} src={`${p.jobDir}/fx/dims/${(ins as any).src ?? "edge.jpg"}`} dims={(ins as any).dims ?? []} edge={(ins as any).edge}
+      edgeT={(ins as any).edgeT} title={(ins as any).title} sub={(ins as any).sub} />;
     case "zoomcard": {
       if (!p.video) return null;
       const k = Math.max(p.width / p.srcW, p.height / p.srcH), w = p.srcW * k, h = p.srcH * k;
