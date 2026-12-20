@@ -1,4 +1,5 @@
 import React from "react";
+import { AddressPin } from "./brand";
 import {
   AbsoluteFill, Easing, interpolate, OffthreadVideo, random, Sequence, spring, staticFile, useCurrentFrame, useVideoConfig,
   continueRender, delayRender,
@@ -275,7 +276,7 @@ const End: React.FC<{ p: PromoProps }> = ({ p }) => {
           <div key={i} style={{ position: "absolute", top: 1275 + i * 96, fontFamily: HEAD, fontWeight: 900, fontSize: 82, color: "#fff", transform: "scaleY(1.12)",
             textShadow: "0 6px 20px rgba(60,0,0,0.5)", ...up(sp(28 + i * 5)) }}>{ph}</div>
         ))}
-        <div style={{ position: "absolute", top: 1480, fontFamily: SMALL, fontWeight: 700, fontSize: 34, color: "#ffffffdd", width, textAlign: "center", ...up(d) }}>{p.end.address}</div>
+        <div style={{ position: "absolute", top: 1470, ...up(d) }}><AddressPin text={p.end.address} size={32} /></div>
         <div style={{ position: "absolute", top: 1565, padding: "24px 46px", borderRadius: 999, background: "#fff", color: p.red,
           fontFamily: SMALL, fontWeight: 700, fontSize: 44, boxShadow: "0 16px 40px rgba(0,0,0,0.35)", whiteSpace: "nowrap",
           scale: String(interpolate(e, [0, 1], [0.5, 1]) * (1 + 0.035 * Math.sin(frame / 4.5))), opacity: interpolate(e, [0, 0.3], [0, 1], clamp) }}>{p.end.cta}</div>

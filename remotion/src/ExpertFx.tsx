@@ -1,4 +1,5 @@
 import React from "react";
+import { AddressPin } from "./brand";
 import { AbsoluteFill, Easing, interpolate, OffthreadVideo, spring, staticFile, useCurrentFrame, useVideoConfig } from "remotion";
 import { NatureVisual, SlabsVisual, BlockCutVisual, type BlockSeq } from "./StoneFx";
 
@@ -50,7 +51,7 @@ export const ChecksCard: React.FC<{ title: string; counter?: string; items: Chec
   );
 };
 
-export const CtaCard: React.FC<{ title: string; sub?: string; button: string; durF: number; y?: number }> = ({ title, sub, button, durF, y = 0.71 }) => {
+export const CtaCard: React.FC<{ title: string; sub?: string; button: string; durF: number; y?: number; address?: string }> = ({ title, sub, button, durF, y = 0.71, address }) => {
   const f = useCurrentFrame();
   const { fps, width, height } = useVideoConfig();
   const inK = spring({ frame: f, fps, config: { damping: 14, stiffness: 150 } });
@@ -72,6 +73,7 @@ export const CtaCard: React.FC<{ title: string; sub?: string; button: string; du
         <div style={{ fontFamily: WIDE, fontWeight: 700, fontSize: 34, color: "#fff" }}>{button}</div>
         <div style={{ position: "absolute", top: 0, bottom: 0, left: `${shine * 100}%`, width: "22%", background: "linear-gradient(90deg, rgba(255,255,255,0), rgba(255,255,255,0.45), rgba(255,255,255,0))", rotate: "18deg" }} />
       </div>
+      {address ? <AddressPin text={address} size={28} style={{ marginTop: 22, opacity: interpolate(f, [14, 22], [0, 1], clamp) }} /> : null}
     </div>
   );
 };

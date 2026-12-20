@@ -447,7 +447,7 @@ const InsertView: React.FC<{ ins: Insert; p: MontageProps; durF: number; cam?: n
       return <CardRing c={ins as any} durF={durF} fg={p.fgSrc} startF={Math.round(ins.start * p.fps)} pl={pl} dir={`${p.jobDir}/fx/cards`} />;
     }
     case "icons": return <IconCards items={(ins.items ?? []) as IconItem[]} durF={durF} side={ins.side} y={ins.y} />;
-    case "cta": return <CtaCard title={ins.title ?? ""} sub={ins.sub} button={ins.text ?? "Написать в WhatsApp"} durF={durF} y={ins.y} />;
+    case "cta": return <CtaCard title={ins.title ?? ""} sub={ins.sub} button={ins.text ?? "Написать в WhatsApp"} durF={durF} y={ins.y} address={(ins as any).address} />;
     default: return null;
   }
 };

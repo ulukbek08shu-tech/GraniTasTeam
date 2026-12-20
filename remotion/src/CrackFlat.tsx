@@ -1,4 +1,5 @@
 import React from "react";
+import { AddressPin } from "./brand";
 import { AbsoluteFill, interpolate, OffthreadVideo, Sequence, spring, staticFile, useCurrentFrame, useVideoConfig, continueRender, delayRender } from "remotion";
 import { sceneFontFaces } from "./SceneCaptions";
 import { ShotText } from "./Story";
@@ -188,6 +189,7 @@ const Scene: React.FC<{ sc: FScene; p: CrackFlatProps }> = ({ sc, p }) => {
           <div style={{ position: "absolute", top: height * 0.43, padding: "24px 52px", borderRadius: 999, background: "#fff", fontFamily: "FlatInter", fontWeight: 900, fontSize: 50, color: "#111",
             ...up(sp(12)), scale: String(1 + 0.03 * Math.sin(f / 4.5)) }}>Пиши «КУХНЯ» в Direct</div>
           <div style={{ position: "absolute", top: height * 0.5, fontFamily: "FlatInter", fontWeight: 800, fontSize: 40, color: "#ffffffcc", ...up(sp(16)) }}>@granitasteam.kz · Тараз</div>
+          <div style={{ position: "absolute", top: height * 0.548, ...up(sp(20)) }}><AddressPin size={34} font="FlatInter, sans-serif" /></div>
         </AbsoluteFill>
         <FlatPerson x={330} y={1880} s={1.35} {...CUST} expr="happy" armL={-150} armR={30} jump={10} />
         <FlatPerson x={760} y={1880} s={1.35} {...GT} expr="smile" hold="thumb" armR={-150} />

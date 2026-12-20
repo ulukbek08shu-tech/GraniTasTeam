@@ -1,4 +1,5 @@
 import React from "react";
+import { AddressPin } from "./brand";
 import { AbsoluteFill, Easing, interpolate, OffthreadVideo, Sequence, spring, staticFile, useCurrentFrame, useVideoConfig, continueRender, delayRender } from "remotion";
 import { fitText } from "@remotion/layout-utils";
 import { sceneFontFaces } from "./SceneCaptions";
@@ -10,7 +11,7 @@ export type StoryProps = {
   dir: string; fps: number; durationInFrames: number; beat: number; color: string;
   title: { pre: string; preRight: string; text: string; swap?: number; serif: string };
   shots: StoryShot[];
-  end: { bg: string; line1: string; big: string; line2: string; cta: string; handle: string; beats: number };
+  end: { bg: string; line1: string; big: string; line2: string; cta: string; handle: string; beats: number; address?: string };
   grade: string; loop?: boolean;
 };
 const clamp = { extrapolateLeft: "clamp", extrapolateRight: "clamp" } as const;
@@ -177,6 +178,7 @@ const End: React.FC<{ p: StoryProps; durF: number }> = ({ p, durF }) => {
           fontFamily: SMALL, fontWeight: 700, fontSize: width * 0.046, whiteSpace: "nowrap", boxShadow: "0 16px 40px rgba(0,0,0,.4)",
           ...up(sp(14)), scale: String(1 + 0.03 * Math.sin(f / 4.5)) }}>{p.end.cta}</div>
         <div style={{ position: "absolute", top: height * 0.67, fontFamily: SMALL, fontWeight: 700, fontSize: width * 0.04, color: "#ffffffcc", ...up(sp(20)) }}>{p.end.handle}</div>
+        {p.end.address ? <div style={{ position: "absolute", top: height * 0.715, ...up(sp(24)) }}><AddressPin text={p.end.address} size={width * 0.03} /></div> : null}
       </AbsoluteFill>
       {p.loop ? null : <AbsoluteFill style={{ background: "#000", opacity: interpolate(f, [durF - 8, durF], [0, 1], clamp) }} />}
     </AbsoluteFill>
