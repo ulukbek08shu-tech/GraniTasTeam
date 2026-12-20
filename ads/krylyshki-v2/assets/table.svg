@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 700" width="1080" height="700" preserveAspectRatio="none">
+<defs><filter id="grain" x="0" y="0" width="100%" height="100%">
+<feTurbulence type="fractalNoise" baseFrequency="0.0025 0.09" numOctaves="4" seed="9"/>
+<feColorMatrix type="matrix" values="0 0 0 0 .42  0 0 0 0 .2  0 0 0 0 .06  0 0 0 -1.6 1.25"/>
+</filter>
+<linearGradient id="wood" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b06a2c"/><stop offset=".5" stop-color="#8a4a1a"/><stop offset="1" stop-color="#5a2c0c"/></linearGradient>
+<radialGradient id="glow" cx="50%" cy="0%" r="80%"><stop offset="0" stop-color="#ffb648" stop-opacity=".55"/><stop offset="1" stop-color="#ffb648" stop-opacity="0"/></radialGradient></defs>
+<rect width="1080" height="700" fill="url(#wood)"/>
+<rect width="1080" height="700" filter="url(#grain)" opacity=".7"/>
+<g stroke="#3a1a06" stroke-width="3" opacity=".45"><line x1="0" y1="230" x2="1080" y2="250"/><line x1="0" y1="470" x2="1080" y2="500"/></g>
+<rect width="1080" height="700" fill="url(#glow)"/>
+</svg>

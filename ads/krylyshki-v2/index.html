@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Крылышки от DÄM FOOD — 3 варианта</title>
+<link rel="stylesheet" href="fonts.css">
+<style>
+  :root {
+    --yellow: #fdb604;   /* фирменный жёлтый DÄM Food */
+    --brown: #2d0900;    /* фирменный коричневый */
+    --red: #d81b0c;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: #444; display: flex; flex-wrap: wrap; gap: 40px; padding: 40px; align-items: flex-start; }
+
+  .ad { position: relative; overflow: hidden; width: 1080px; font-family: 'Rubik', sans-serif; color: var(--brown);
+    background:
+      radial-gradient(ellipse 55% 40% at 55% 38%, #fff1b0 0%, rgba(255,226,120,0) 70%),
+      radial-gradient(ellipse 90% 75% at 50% 40%, #ffd04a 0%, #ffb81c 45%, #f39a0c 75%, #d97706 100%);
+  }
+  .sq { height: 1080px; }
+  .st { height: 1920px; }
+  .abs { position: absolute !important; }
+
+  /* фон: боке, зелень, стол */
+  .bokeh i { position: absolute; border-radius: 50%; background: radial-gradient(circle, rgba(255,250,215,.95), rgba(255,240,170,0) 70%); }
+  .green { position: absolute; border-radius: 50%; background: radial-gradient(circle, rgba(46,110,30,.9), rgba(46,110,30,0) 70%); filter: blur(10px); }
+  .table { position: absolute; left: 0; right: 0; bottom: 0; background: url(assets/table.svg) center / 100% 100% no-repeat;
+    -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 120px); mask-image: linear-gradient(to bottom, transparent 0, #000 120px); }
+  .parsley { position: absolute; }
+
+  img.asset { position: absolute; display: block; }
+  .logo { filter: drop-shadow(0 10px 18px rgba(80,30,0,.45)); }
+  .bucket-wrap { position: absolute; }
+  .bucket-wrap > img { width: 100%; display: block; }
+  .bucket-wrap .blogo { position: absolute; left: 27%; width: 46%; top: 61%; filter: saturate(1.05);
+    -webkit-mask-image: radial-gradient(ellipse 70% 75% at 50% 50%, #000 60%, transparent 72%); }
+  .bucket-wrap .shade { position: absolute; inset: 0; clip-path: polygon(8.7% 51.4%, 91.3% 51.4%, 83.7% 94.5%, 16.3% 94.5%);
+    background: linear-gradient(90deg, rgba(120,60,0,.35), rgba(255,255,255,0) 30%, rgba(255,255,255,0) 65%, rgba(120,60,0,.35)); mix-blend-mode: multiply; }
+
+  /* текст с толстой коричневой обводкой */
+  .outlined { position: relative; isolation: isolate; white-space: nowrap; }
+  .outlined::before { content: attr(data-t); position: absolute; left: 0; top: 0; z-index: -1; color: var(--brown);
+    -webkit-text-stroke: var(--sw, 18px) var(--brown); text-shadow: 0 var(--sd, 9px) 0 var(--brown), 0 calc(var(--sd, 9px) * 2) 22px rgba(60,20,0,.35); }
+
+  .title { font-weight: 900; color: #fff; text-transform: uppercase; line-height: 1; letter-spacing: .005em; }
+  .band { display: flex; align-items: center; justify-content: center; gap: .3em; font-weight: 900; text-transform: uppercase;
+    background: url(assets/brush-brown.svg) center / 100% 100% no-repeat; color: #fff; padding: 0 .8em; }
+  .band b { color: var(--yellow); font-weight: 900; }
+  .script { font-family: 'Caveat', cursive; font-weight: 700; color: #3a1000; line-height: .95; text-align: center; transform: rotate(-4deg);
+    text-shadow: 0 2px 0 rgba(255,240,190,.6); }
+  .swoosh { position: absolute; height: 10px; border-radius: 10px; background: #3a1000; transform: rotate(-4deg); opacity: .85; }
+
+  /* плашки-преимущества */
+  .feat { display: flex; flex-direction: column; }
+  .feat .it { display: flex; align-items: center; }
+  .feat .ic { flex: none; border-radius: 50%; background: var(--yellow); border: 5px solid var(--brown); display: grid; place-items: center; position: relative; z-index: 2;
+    box-shadow: 0 4px 10px rgba(60,20,0,.35); }
+  .feat .ic svg { width: 64%; height: 64%; }
+  .feat .tx { background: var(--brown); color: #fff; font-weight: 800; text-transform: uppercase; line-height: 1.12; border-radius: 0 40px 40px 0;
+    box-shadow: 0 4px 10px rgba(60,20,0,.35); }
+
+  /* мазки */
+  .brush { position: absolute; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
+  .brush.red { background: url(assets/brush-red.svg) center / 100% 100% no-repeat; }
+  .brush.brown { background: url(assets/brush-brown.svg) center / 100% 100% no-repeat; }
+  .cond { font-family: 'Oswald', sans-serif; font-weight: 700; text-transform: uppercase; line-height: 1.02; }
+  .price .qty { color: #fff; }
+  .price .num { color: var(--yellow); font-weight: 900; line-height: .95; }
+  .under { position: absolute; background: url(assets/brush-yellow.svg) center / 100% 100% no-repeat; }
+  .banner { flex-direction: row; gap: 18px; }
+  .banner .emo { font-family: 'Noto Color Emoji'; line-height: 1; filter: drop-shadow(0 4px 4px rgba(0,0,0,.3)); }
+  .banner .lines { color: var(--yellow); text-align: left; }
+  .cta { color: #fff; font-family: 'Caveat', cursive; font-weight: 700; line-height: .95; }
+  .big { text-align: center; }
+  .big .top { color: #fff; }
+  .big .main { color: var(--yellow); font-weight: 900; text-transform: uppercase; line-height: 1; }
+  .doodle { position: absolute; overflow: visible; }
+</style>
+</head>
+<body>
+<div id="out"></div>
+
+<script>
+/* ================== ТЕКСТЫ ВАРИАНТОВ ================== */
+const COMMON = {
+  title: 'Крылышки',
+  tag1: 'Сочно. Хрустяще.', tag2: 'Невероятно вкусно!',
+  qty: '1 кг', price: '3500₸',
+};
+const VARIANTS = [
+  { id: 'k-stolu', emoji: '🎄', banner: ['К новогоднему', 'столу'],
+    bigTop: 'Успейте сделать', bigMain: 'Предзаказ!', ctaSq: 'Успей заказать заранее!', ctaSt: 'Закажи заранее!',
+    feats: ['Натуральный<br>продукт', 'Отличный<br>вкус', 'Для всей<br>семьи'] },
+  { id: 'na-uzhin', emoji: '🍽️', banner: ['На ужин', 'всей семьёй'],
+    bigTop: 'Горячие и хрустящие', bigMain: 'К ужину!', ctaSq: 'Попробуй сейчас!', ctaSt: 'Попробуй сейчас!',
+    feats: ['Натуральный<br>продукт', 'Отличный<br>вкус', 'Для всей<br>семьи'] },
+  { id: 'na-meropriyatie', emoji: '🎉', banner: ['На мероприятия', 'и тои'],
+    bigTop: 'Большие объёмы', bigMain: 'Под заказ!', ctaSq: 'Принимаем большие заказы!', ctaSt: 'Закажи заранее!',
+    feats: ['Натуральный<br>продукт', 'Отличный<br>вкус', 'Для любого<br>праздника'] },
+];
+
+/* ================== ИКОНКИ ================== */
+const ICONS = [
+  // курица
+  `<svg viewBox="0 0 64 64"><g fill="#2d0900"><circle cx="41" cy="8" r="3.2"/><circle cx="45.5" cy="6.5" r="3.2"/><circle cx="49.5" cy="8.5" r="3"/>
+     <path d="M12 38 C12 27 22 22 32 25 C33 17 38 11 45 11 C51 11 54 16 52 22 L59 25 L52 28 C55 35 55 44 49 50 C43 56 33 58 25 56 C17 54 12 47 12 38 Z"/>
+     <path d="M13 40 C6 34 5 22 10 15 C13 22 18 25 24 26 Z"/>
+     <path d="M57 26 L60 25 L57 31 Z" fill="#c45a00"/></g>
+     <circle cx="47" cy="17.5" r="2.2" fill="#fdb604"/>
+     <path d="M24 37 C28 44 37 46 43 41" stroke="#fdb604" stroke-width="3" fill="none" stroke-linecap="round"/>
+     <path d="M27 57 L25 63 M37 57 L38 63" stroke="#2d0900" stroke-width="3.5" stroke-linecap="round"/></svg>`,
+  // колпак шефа
+  `<svg viewBox="0 0 64 64"><path fill="#2d0900" d="M18 38c-7-1-12-7-11-14 1-6 7-11 14-10 2-5 7-8 12-8s10 3 12 8c7-1 13 4 14 10 1 7-4 13-11 14v6H18z"/><rect x="18" y="47" width="28" height="10" rx="2" fill="#2d0900"/><path d="M26 38v6m6-8v8m6-6v6" stroke="#fdb604" stroke-width="3" stroke-linecap="round"/></svg>`,
+  // смайл
+  `<svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="25" fill="none" stroke="#2d0900" stroke-width="6"/><circle cx="23" cy="26" r="4" fill="#2d0900"/><circle cx="41" cy="26" r="4" fill="#2d0900"/><path d="M19 37c4 9 22 9 26 0" fill="none" stroke="#2d0900" stroke-width="6" stroke-linecap="round"/></svg>`,
+];
+const CROWN = `<svg viewBox="0 0 100 70"><path d="M8 62 L4 16 L30 38 L50 6 L70 38 L96 16 L92 62 Z" fill="#fdb604" stroke="#2d0900" stroke-width="7" stroke-linejoin="round"/></svg>`;
+const HEART = `<svg viewBox="0 0 100 90"><path d="M50 80 C10 55 2 30 18 16 C32 4 46 14 50 26 C54 14 68 4 82 16 C98 30 90 55 50 80 Z" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round"/></svg>`;
+const RAYS = (color) => `<svg viewBox="0 0 200 200"><g stroke="${color}" stroke-width="10" stroke-linecap="round"><line x1="40" y1="110" x2="10" y2="96"/><line x1="58" y1="70" x2="34" y2="42"/><line x1="98" y1="52" x2="92" y2="16"/></g></svg>`;
+
+/* ================== РАСКЛАДКИ ================== */
+const L = {
+  sq: { w: 1080, h: 1080, table: 300, bokeh: 28,
+    logo: [14, 14, 336], rays: [-30, 250, 120],
+    titleBox: [372, 38, 690], titleSize: 150, crown: [372, 8, 86],
+    band: [470, 205, 500, 78, 44], script: [430, 296, 610, 58], swoosh: [560, 410, 300],
+    feat: [16, 388, 92, 26, 14],
+    bucket: [318, 316, 450], loose: [-40, 812, 480], sauces: [742, 868, 330],
+    parsley: [[-40, 660, 190, 0, 4], [890, 700, 220, 18, 4], [600, 990, 110, -20, 1]],
+    greens: [[-80, 560, 260], [940, 520, 260]],
+    price: [708, 436, 362, 232, -6, 58, 124], under: [770, 640, 270, 34],
+    banner: [4, 670, 480, 150, 4, 44, 60],
+    cta: [672, 724, 390, 110, -4, 52],
+    heart: [996, 846, 56],
+    big: null },
+  st: { w: 1080, h: 1920, table: 860, bokeh: 40,
+    logo: [20, 70, 410], rays: [-20, 360, 140],
+    titleBox: [448, 96, 612], titleSize: 150, crown: [448, 62, 92],
+    band: [500, 262, 520, 84, 46], script: [460, 360, 600, 62], swoosh: [580, 482, 320],
+    feat: [20, 516, 104, 29, 16],
+    bucket: [296, 330, 600], loose: [-40, 890, 540], sauces: [690, 1600, 380],
+    parsley: [[-50, 860, 220, 0, 4], [900, 880, 230, 18, 4], [580, 1760, 120, -20, 1], [-20, 1600, 130, 30, 1]],
+    greens: [[-90, 820, 300], [920, 760, 320]],
+    price: [690, 1086, 376, 252, -6, 62, 136], under: [748, 1306, 290, 36],
+    banner: [4, 1110, 500, 168, -3, 48, 72],
+    cta: [26, 1716, 470, 120, -5, 62],
+    heart: [452, 1690, 80],
+    big: [40, 1388, 780, 60, 150, 1562] },
+};
+
+/* ================== СБОРКА ================== */
+function el(html) { const t = document.createElement('template'); t.innerHTML = html.trim(); return t.content.firstChild; }
+function rnd(seed) { let s = seed; return () => (s = (s * 16807) % 2147483647) / 2147483647; }
+
+function build(v, fmt) {
+  const c = L[fmt];
+  const ad = el(`<section class="ad ${fmt}" id="${v.id}-${fmt}"></section>`);
+  const add = (h) => { const n = el(h); ad.appendChild(n); return n; };
+
+  // фон: боке
+  const bk = add(`<div class="bokeh abs" style="inset:0"></div>`); const r = rnd(fmt === 'sq' ? 5 : 9);
+  for (let i = 0; i < c.bokeh; i++) {
+    const s = 30 + r() * 110; const y = r() * (c.h - c.table) * 0.9;
+    bk.appendChild(el(`<i style="left:${r()*c.w - 40}px;top:${y}px;width:${s}px;height:${s}px;opacity:${(.25+r()*.55).toFixed(2)}"></i>`));
+  }
+  c.greens.forEach(([x, y, s]) => add(`<div class="green" style="left:${x}px;top:${y}px;width:${s}px;height:${s*1.4}px"></div>`));
+  add(`<div class="table" style="height:${c.table}px"></div>`);
+
+  // зелень
+  c.parsley.forEach(([x, y, w, rot, blur]) => add(`<img class="parsley" src="assets/parsley.svg" style="left:${x}px;top:${y}px;width:${w}px;transform:rotate(${rot}deg);filter:blur(${blur}px)">`));
+
+  // еда
+  add(`<img class="asset" src="assets/loose.svg" style="left:${c.loose[0]}px;top:${c.loose[1]}px;width:${c.loose[2]}px">`);
+  add(`<div class="bucket-wrap" style="left:${c.bucket[0]}px;top:${c.bucket[1]}px;width:${c.bucket[2]}px">
+        <img src="assets/bucket.svg"><img class="blogo" src="assets/logo.png"><div class="shade"></div></div>`);
+  add(`<img class="asset" src="assets/sauces.svg" style="left:${c.sauces[0]}px;top:${c.sauces[1]}px;width:${c.sauces[2]}px">`);
+
+  // логотип и лучики
+  add(`<div class="doodle" style="left:${c.rays[0]}px;top:${c.rays[1]}px;width:${c.rays[2]}px;transform:rotate(200deg)">${RAYS('#2d0900')}</div>`);
+  add(`<img class="asset logo" src="assets/logo.png" style="left:${c.logo[0]}px;top:${c.logo[1]}px;width:${c.logo[2]}px">`);
+
+  // заголовок
+  const [tx, ty, tw] = c.titleBox;
+  const title = add(`<div class="abs outlined title" data-t="${COMMON.title}" style="left:${tx}px;top:${ty}px;font-size:${c.titleSize}px;--sw:24px;--sd:10px">${COMMON.title}</div>`);
+  title.dataset.fit = tw;
+  add(`<div class="doodle" style="left:${c.crown[0]}px;top:${c.crown[1]}px;width:${c.crown[2]}px;transform:rotate(-14deg)">${CROWN}</div>`);
+  add(`<div class="doodle" style="left:${tx + tw - 70}px;top:${ty - 34}px;width:110px;transform:rotate(30deg)">${RAYS('#2d0900')}</div>`);
+  const [bx, by, bw, bh, bfs] = c.band;
+  add(`<div class="abs band" style="left:${bx}px;top:${by}px;width:${bw}px;height:${bh}px;font-size:${bfs}px;transform:rotate(-2deg)">от <b>DÄM FOOD</b></div>`);
+  const [sx, sy, sw, sfs] = c.script;
+  add(`<div class="abs script" style="left:${sx}px;top:${sy}px;width:${sw}px;font-size:${sfs}px">${COMMON.tag1}<br>${COMMON.tag2}</div>`);
+  add(`<div class="swoosh" style="left:${c.swoosh[0]}px;top:${c.swoosh[1]}px;width:${c.swoosh[2]}px"></div>`);
+
+  // преимущества
+  const [fx, fy, fic, ffs, fgap] = c.feat;
+  const feat = add(`<div class="abs feat" style="left:${fx}px;top:${fy}px;gap:${fgap}px"></div>`);
+  v.feats.forEach((t, i) => feat.appendChild(el(`<div class="it"><div class="ic" style="width:${fic}px;height:${fic}px">${ICONS[i]}</div>
+      <div class="tx" style="font-size:${ffs}px;padding:${ffs*.45}px ${ffs*1.1}px ${ffs*.45}px ${ffs*1.2}px;margin-left:-${ffs*.6}px">${t}</div></div>`)));
+
+  // цена
+  const [px, py, pw, ph, prot, pq, pn] = c.price;
+  add(`<div class="brush red price" style="left:${px}px;top:${py}px;width:${pw}px;height:${ph}px;transform:rotate(${prot}deg)">
+        <div class="cond qty outlined" data-t="${COMMON.qty}" style="font-size:${pq}px;--sw:12px;--sd:4px">${COMMON.qty}</div>
+        <div class="num outlined" data-fit="${pw - 50}" data-t="${COMMON.price}" style="font-size:${pn}px;--sw:18px;--sd:7px">${COMMON.price}</div></div>`);
+  add(`<div class="under" style="left:${c.under[0]}px;top:${c.under[1]}px;width:${c.under[2]}px;height:${c.under[3]}px;transform:rotate(-5deg)"></div>`);
+
+  // вариант
+  const [nx, ny, nw, nh, nrot, nfs, nemo] = c.banner;
+  add(`<div class="brush red banner" style="left:${nx}px;top:${ny}px;width:${nw}px;height:${nh}px;transform:rotate(${nrot}deg)">
+        <div class="emo" style="font-size:${nemo}px">${v.emoji}</div>
+        <div class="cond lines" style="font-size:${nfs}px">${v.banner.map(t => `<div class="outlined" data-fit="${nw - nemo - 90}" data-t="${t}" style="--sw:10px;--sd:3px;font-size:${nfs}px;display:table">${t}</div>`).join('')}</div></div>`);
+
+  // большая надпись (сторис)
+  if (c.big) {
+    const [gx, gy, gw, gfs1, gfs2, gu] = c.big;
+    add(`<div class="abs brush brown" style="left:${gx + 30}px;top:${gy - 6}px;width:${gw - 60}px;height:${gfs1 * 1.7}px;transform:rotate(-3deg)"></div>`);
+    add(`<div class="abs big" style="left:${gx}px;top:${gy}px;width:${gw}px;transform:rotate(-3deg)">
+          <div class="cond top outlined" data-t="${v.bigTop}" style="font-size:${gfs1}px;--sw:12px;--sd:4px;display:inline-block">${v.bigTop}</div><br>
+          <div class="main outlined" data-t="${v.bigMain}" style="font-size:${gfs2}px;--sw:24px;--sd:10px;display:inline-block">${v.bigMain}</div></div>`)
+      .querySelector('.main').dataset.fit = gw;
+    add(`<div class="abs brush red" style="left:${gx + 60}px;top:${gu}px;width:${gw - 120}px;height:34px;transform:rotate(-3deg)"></div>`);
+  }
+
+  // призыв
+  const [cx, cy, cw, ch, crot, cfs] = c.cta;
+  const cta = fmt === 'sq' ? v.ctaSq : v.ctaSt;
+  add(`<div class="brush brown cta" style="left:${cx}px;top:${cy}px;width:${cw}px;height:${ch}px;transform:rotate(${crot}deg);font-size:${cfs}px;padding:0 26px">${cta}</div>`);
+  add(`<div class="doodle" style="left:${c.heart[0]}px;top:${c.heart[1]}px;width:${c.heart[2]}px;transform:rotate(12deg)">${HEART}</div>`);
+
+  return ad;
+}
+
+const out = document.getElementById('out');
+const want = new URLSearchParams(location.search).get('only');
+VARIANTS.forEach(v => ['sq', 'st'].forEach(f => { if (!want || want === `${v.id}-${f}`) out.appendChild(build(v, f)); }));
+out.style.cssText = 'display:flex;flex-wrap:wrap;gap:40px';
+
+// подгон по ширине
+document.fonts.ready.then(() => {
+  document.querySelectorAll('[data-fit]').forEach(e => {
+    const max = +e.dataset.fit; let fs = parseFloat(e.style.fontSize);
+    while (e.scrollWidth > max && fs > 20) { fs -= 2; e.style.fontSize = fs + 'px'; }
+  });
+  // CTA: уменьшить, если не влезает
+  document.querySelectorAll('.cta').forEach(e => {
+    let fs = parseFloat(e.style.fontSize);
+    while ((e.scrollWidth > e.clientWidth || e.scrollHeight > e.clientHeight) && fs > 20) { fs -= 2; e.style.fontSize = fs + 'px'; }
+  });
+  document.body.dataset.ready = '1';
+});
+</script>
+</body>
+</html>
