@@ -278,3 +278,10 @@
   work/stories_ny/v*.json (kind anons|product|steps, clips из remotion/public/jobs/stories_ny: c<номер>.mp4 — 4K клипы Диска → 1080x1920,
   sink_*.mp4 — photo2video), музыка Jingle Bells от 32.554 + подпись CC BY. Рендер ТОЛЬКО `--concurrency=1` (при 2 были «рассыпанные» кадры),
   затем loudnorm −14. Готово: output/stories/ny15/v1_anons … v6_kak_poluchit.mp4, план — ПЛАН.md.
+- **20 фирменных сторис (21.12, «помимо Нового года штук 20»):** видео — композиция `StoryKit` (remotion/src/StoryKit.tsx: жёлтая плашка-рубрика,
+  заголовок Unbounded 900 + Caveat жёлтым снизу (блок прижат к низу), «со звуком», CTA-кнопка, клипы с живым звуком `vol`, «было/стало» —
+  `label` + `gray` + `wipe` шторкой с жёлтой линией, музыка + подпись CC BY), props work/stories_brand/b*.json, клипы remotion/public/jobs/stories_brand,
+  рендер `--concurrency=1` + loudnorm (скрипт work/stories_brand/render.sh). Картинки — `python3 pipeline/brand_cards.py` (факты, совет, опросы,
+  викторина + ответ, «посчитаем бесплатно»). Готово: output/stories/brand/ b01–b11 (ЧПУ, лазер, резка, монтаж ступеней, лежак, крыльцо было/стало
+  8361→8363/8365, мрамор на орехе, балюстрада, раковины, 3D-блок, анонс ролика stones) + f01–f09, f07b; план на неделю — ПЛАН.md.
+  Не писать непроверенного («привезём», «ни одной царапины» и т.п.).
