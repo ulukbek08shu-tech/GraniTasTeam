@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8"><title>Чикены от DÄM FOOD — варианты</title>
+<link rel="stylesheet" href="fonts.css">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { background: #444; display: flex; gap: 30px; flex-wrap: wrap; }
+  .ad { position: relative; width: 1254px; height: 1254px; overflow: hidden; background: url(base-clean.png) 0 0 / 1254px 1254px; font-family: 'Rubik', sans-serif; }
+  .abs { position: absolute; }
+  .brush { position: absolute; background: url(brush-red.svg) center / 100% 100% no-repeat; }
+  .lines { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; padding: 0 30px; }
+  .ln { font-family: 'Oswald', sans-serif; font-weight: 700; text-transform: uppercase; line-height: 1.02; }
+  .outlined { position: relative; white-space: nowrap; isolation: isolate; }
+  .outlined::before { content: attr(data-t); position: absolute; left: 0; top: 0; z-index: -1; color: #2d0900;
+    -webkit-text-stroke: var(--sw, 10px) #2d0900; text-shadow: 0 var(--sd, 4px) 0 #2d0900, 0 calc(var(--sd, 4px) * 2) 14px rgba(60,20,0,.35); }
+  .emo { position: absolute; font-family: 'Noto Color Emoji'; line-height: 1; filter: drop-shadow(0 5px 5px rgba(0,0,0,.35)); }
+  .cta { position: absolute; left: 990px; top: 900px; width: 250px; height: 126px; display: flex; flex-direction: column; align-items: center; justify-content: center;
+    transform: rotate(-8deg); font-family: 'Caveat', cursive; font-weight: 700; color: #fff; line-height: .92; text-align: center; white-space: nowrap; }
+</style></head>
+<body>
+<script>
+const V = [
+  { id: 'k-novogodnemu-stolu', emoji: '🎄',
+    lines: [['Успейте заказать', '#fff', 42], ['к новогоднему', '#fdc30a', 58], ['столу!', '#fdc30a', 58]],
+    cta: ['Сделай', 'предзаказ!'] },
+  { id: 'na-toi-i-meropriyatiya', emoji: '🎉',
+    lines: [['На тои и мероприятия', '#fff', 42], ['к праздничному', '#fdc30a', 58], ['столу!', '#fdc30a', 58]],
+    cta: ['Принимаем', 'заказы!'] },
+];
+const want = new URLSearchParams(location.search).get('only');
+for (const v of V) {
+  if (want && want !== v.id) continue;
+  const ad = document.createElement('section'); ad.className = 'ad'; ad.id = v.id;
+  ad.innerHTML = `
+    <div class="brush" style="left:742px; top:296px; width:508px; height:184px; transform: rotate(-3deg)">
+      <div class="lines">${v.lines.map(([t, c, fs]) =>
+        `<div class="ln outlined" data-fit="430" data-t="${t}" style="color:${c}; font-size:${fs}px">${t}</div>`).join('')}</div>
+    </div>
+    <div class="emo" style="left:690px; top:356px; font-size:76px; transform: rotate(-12deg)">${v.emoji}</div>
+    <div class="cta"><div data-fit="235" style="font-size:66px">${v.cta[0]}</div><div data-fit="235" style="font-size:66px">${v.cta[1]}</div></div>`;
+  document.body.appendChild(ad);
+}
+document.fonts.ready.then(() => {
+  document.querySelectorAll('[data-fit]').forEach(e => {
+    const max = +e.dataset.fit; let fs = parseFloat(e.style.fontSize);
+    while (e.scrollWidth > max && fs > 16) { fs -= 1; e.style.fontSize = fs + 'px'; }
+  });
+  document.body.dataset.ready = '1';
+});
+</script>
+</body></html>
