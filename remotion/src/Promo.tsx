@@ -36,7 +36,7 @@ const useFonts = () => {
 };
 
 // ------------------------------------------------------------------ атмосфера
-const Snow: React.FC<{ n?: number; seed?: string; opacity?: number }> = ({ n = 120, seed = "s", opacity = 1 }) => {
+export const Snow: React.FC<{ n?: number; seed?: string; opacity?: number }> = ({ n = 120, seed = "s", opacity = 1 }) => {
   const frame = useCurrentFrame();
   const { width, height, fps } = useVideoConfig();
   const t = frame / fps;
@@ -60,7 +60,7 @@ const Snow: React.FC<{ n?: number; seed?: string; opacity?: number }> = ({ n = 1
   );
 };
 
-const Bokeh: React.FC<{ n?: number; color: string; seed?: string; opacity?: number }> = ({ n = 16, color, seed = "b", opacity = 1 }) => {
+export const Bokeh: React.FC<{ n?: number; color: string; seed?: string; opacity?: number }> = ({ n = 16, color, seed = "b", opacity = 1 }) => {
   const frame = useCurrentFrame();
   const { width, height, fps } = useVideoConfig();
   const t = frame / fps;
@@ -78,7 +78,7 @@ const Bokeh: React.FC<{ n?: number; color: string; seed?: string; opacity?: numb
   );
 };
 
-const Sparkles: React.FC<{ n?: number; seed?: string; area?: number[] }> = ({ n = 22, seed = "sp", area = [0, 0, 1, 1] }) => {
+export const Sparkles: React.FC<{ n?: number; seed?: string; area?: number[] }> = ({ n = 22, seed = "sp", area = [0, 0, 1, 1] }) => {
   const frame = useCurrentFrame();
   const { width, height } = useVideoConfig();
   return (

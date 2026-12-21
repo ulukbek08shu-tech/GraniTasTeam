@@ -7,6 +7,7 @@ import { Fashion, FashionProps } from "./Fashion";
 import { ComboDemo, ComboDemoProps } from "./ComboText";
 import { CrackCartoon, CrackCartoonProps } from "./CrackCartoon";
 import { CrackFlat, CrackFlatProps } from "./CrackFlat";
+import { StoryNY, StoryNYProps } from "./StoryNY";
 
 const demo: MontageProps = {
   video: "", fps: 30, width: 1080, height: 1920, durationInFrames: 150, srcW: 1920, srcH: 1080,
@@ -17,6 +18,16 @@ const demo: MontageProps = {
 
 export const Root: React.FC = () => (
   <>
+  <Composition
+    id="StoryNY"
+    component={StoryNY}
+    defaultProps={{} as StoryNYProps}
+    width={1080}
+    height={1920}
+    fps={30}
+    durationInFrames={300}
+    calculateMetadata={({ props }) => ({ fps: props.fps ?? 30, durationInFrames: props.durationInFrames ?? 300 })}
+  />
   <Composition
     id="ComboDemo"
     component={ComboDemo}

@@ -274,3 +274,7 @@
   план по дням и стикерам — output/stories/ny15/ПЛАН.md. «Фото»: самый резкий кадр 4K (Laplacian), шумодав/CLAHE, тёплый тон, размытие дальнего плана
   по карте глубины Depth Anything; оформление как у промо (Fira ExtraCond 900 / Unbounded / Great Vibes, красный #D9131C + золото #FFC65A, снег, боке,
   наклейка −15%). Стикеры опрос/вопросы/отсчёт/ссылка ставит владелец в Instagram — место оставлено. Цены/даты/отзывы не придумывать.
+- **Видео-сторис акции (21.12):** композиция `StoryNY` (remotion/src/StoryNY.tsx; Snow/Bokeh/Sparkles экспортируются из Promo.tsx), props
+  work/stories_ny/v*.json (kind anons|product|steps, clips из remotion/public/jobs/stories_ny: c<номер>.mp4 — 4K клипы Диска → 1080x1920,
+  sink_*.mp4 — photo2video), музыка Jingle Bells от 32.554 + подпись CC BY. Рендер ТОЛЬКО `--concurrency=1` (при 2 были «рассыпанные» кадры),
+  затем loudnorm −14. Готово: output/stories/ny15/v1_anons … v6_kak_poluchit.mp4, план — ПЛАН.md.
