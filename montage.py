@@ -649,6 +649,16 @@ def build_props(name, preview=False):
                 if kd == "plaque": sfx.append({"t": s0 + 0.05, "name": "thud", "vol": 0.3})
                 if kd == "medals":
                     for it in x.get("items", []): sfx.append({"t": s0 + it["t"], "name": "pop", "vol": 0.3})
+                if kd == "scroll":
+                    sfx += [{"t": s0, "name": "swipe", "vol": 0.45}, {"t": s0 + x["duration"] - 0.3, "name": "whoosh_down", "vol": 0.35}]
+                    for kk in ("floor", "stairs", "bath"):
+                        if kk in mk: sfx.append({"t": s0 + mk[kk], "name": "pop", "vol": 0.32})
+                    if "important" in mk: sfx += [{"t": s0 + mk["important"], "name": "boom", "vol": 0.4}, {"t": s0 + mk["important"], "name": "thud", "vol": 0.35}]
+                    if "acid" in mk: sfx += [{"t": s0 + mk["acid"] + 0.45 + i * 0.12, "name": "pop_low", "vol": 0.3} for i in range(3)] + [{"t": s0 + mk["acid"] + 0.5, "name": "glitch", "vol": 0.15}]
+                    if "protectStart" in mk: sfx.append({"t": s0 + mk["protectStart"] + 0.2, "name": "swipe", "vol": 0.3})
+                    if "protect" in mk: sfx += [{"t": s0 + mk["protect"] + 0.15, "name": "ding", "vol": 0.3}, {"t": s0 + mk["protect"] + 0.2, "name": "sparkle", "vol": 0.25}]
+                    if "neutralStart" in mk: sfx.append({"t": s0 + mk["neutralStart"] + 0.1, "name": "whoosh", "vol": 0.25})
+                    if "neutral" in mk: sfx.append({"t": s0 + mk["neutral"] + 0.2, "name": "ding", "vol": 0.3})
                 if kd == "seal":
                     sfx += [{"t": s0 + 0.1, "name": "thud", "vol": 0.5}, {"t": s0 + 0.12, "name": "boom", "vol": 0.25}]
                     for it in x.get("items", []): sfx.append({"t": s0 + it["t"], "name": "pop_high" if it.get("ok") else "pop_low", "vol": 0.32})

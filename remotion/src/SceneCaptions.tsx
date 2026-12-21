@@ -29,7 +29,7 @@ export const SCENE_FONTS: [string, string, string, string][] = [
   ["Playfair Display", "playfair-display", "900", "italic"], ["Playfair Display", "playfair-display", "700", "italic"],
   ["Fira Sans Extra Condensed", "fira-sans-extra-condensed", "900", "normal"], ["Unbounded", "unbounded", "700", "normal"],
   ["Cormorant Garamond", "cormorant-garamond", "300", "normal"], ["Playfair Display", "playfair-display", "900", "normal"],
-  ["Forum", "forum", "400", "normal"],
+  ["Forum", "forum", "400", "normal"], ["Amatic SC", "amatic-sc", "700", "normal"],
 ];
 export const sceneFontFaces = (url: (f: string) => string) =>
   SCENE_FONTS.flatMap(([fam, file, w, st]) => [
